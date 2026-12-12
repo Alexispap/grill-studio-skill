@@ -1,0 +1,586 @@
+/* Blatt Gestaltung (ADR 0005): ein Fenster des Vorhabens gestaltet, daneben das Stilblatt; dazu die Bildkacheln der
+   Fragekarte. Der Zeichen-Baukasten baut dieselben Bausteine wie auf dem Blatt Screens (Anordnung aus skizze.css);
+   unter .gestaltet tragen sie statt der Zeichen-Sprache das Aussehen des Vorhabens. Das liest nur die Variablen --p-…,
+   die gestaltungswerte.js aus den sieben Gestaltungswerten rechnet, nie die Farben der Seite: Hell und dunkel der Seite
+   und der Modus des Vorhabens bleiben getrennt. */
+
+/* ---------- Das Blatt ---------- */
+.gestaltung{display:grid;grid-template-columns:minmax(0,1fr) 236px;gap:20px 40px;align-items:start;max-width:1140px;padding:6px 6px 56px}
+.gestaltung .etikett{font:500 10.5px/1.3 var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--leise)}
+.gestaltung-fenster{justify-self:center;width:100%;max-width:800px;margin:0;display:grid;gap:14px;min-width:0}
+.fenster-kopf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;min-height:26px;min-width:0}
+.gestaltung-fenster .etikett{flex:1 1 120px;padding-left:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Geräte-Umschalter: dasselbe Fenster wie entworfen, für Handy, Desktop oder beide nebeneinander. Nur eine Ansicht. */
+.geraete-schalter{display:flex;flex:none;gap:2px;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--flaeche2) 70%,transparent);box-shadow:inset 0 0 0 1px var(--linie)}
+.geraete-schalter[hidden]{display:none}
+.geraete-schalter button{appearance:none;border:0;border-radius:6px;padding:4px 9px;background:none;font:12px/1.3 var(--f-ui);color:var(--leise);cursor:pointer;white-space:nowrap}
+.geraete-schalter button:hover{color:var(--text)}
+.geraete-schalter button[aria-pressed=true]{background:var(--flaeche);color:var(--text);font-weight:500;box-shadow:0 0 0 1px var(--linie),0 1px 3px rgba(var(--schatten),.14)}
+.geraete-schalter button:focus-visible{outline:2px solid var(--tusche);outline-offset:1px}
+.geraete{display:grid;justify-items:stretch;min-width:0}
+/* Der Rahmen in Tusche hält Abstand zum Fenster; die Vorschau zeichnet ihn in Rotstift. */
+.gestaltung .rahmen{margin:7px;border-radius:12px;outline:1.5px solid var(--tusche);outline-offset:6px;min-width:0}
+.gestaltung .rahmen[data-art=handy]{justify-self:center;width:calc(100% - 30px);max-width:348px;margin:15px;border-radius:38px;outline-offset:14px}
+/* Beide: Desktop und Handy nebeneinander in fester Breite, als Ganzes so weit verkleinert, dass sie in die Fläche passen. */
+.gestaltung[data-geraet=beide]{grid-template-columns:minmax(0,1fr);max-width:1180px}
+.gestaltung[data-geraet=beide] .gestaltung-fenster{max-width:none}
+.gestaltung[data-geraet=beide] .geraete{display:flex;justify-content:center;align-items:flex-start;gap:34px;zoom:var(--beide,1)}
+.gestaltung[data-geraet=beide] .rahmen{flex:none;width:720px}
+.gestaltung[data-geraet=beide] .rahmen[data-art=handy]{width:348px}
+.gestaltung[data-geraet=beide] .stilblatt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px;max-width:800px;width:100%;justify-self:center}
+.gestaltung[data-geraet=beide] .stilblatt .etikett{grid-column:1/-1}
+.gestaltung[data-geraet=beide] .stilblatt :is(.farben,.probe){grid-column:1}
+.gestaltung[data-geraet=beide] .stilwerte{grid-column:2;grid-row:2/4;margin:0}
+@container skizze (max-width:1230px){.gestaltung{--beide:.86}}
+@container skizze (max-width:1070px){.gestaltung{--beide:.74}}
+@container skizze (max-width:930px){.gestaltung{--beide:.66}}
+@container skizze (max-width:840px){.gestaltung{--beide:.58}}
+@container skizze (max-width:740px){.gestaltung{--beide:.5}}
+@container skizze (max-width:640px){
+  .gestaltung{--beide:1}
+  .gestaltung[data-geraet=beide] .geraete{flex-direction:column;align-items:center;gap:26px}
+  .gestaltung[data-geraet=beide] .rahmen{width:calc(100% - 14px)}
+  .gestaltung[data-geraet=beide] .rahmen[data-art=handy]{width:calc(100% - 30px)}
+  .gestaltung[data-geraet=beide] .stilblatt{grid-template-columns:minmax(0,1fr)}
+  .gestaltung[data-geraet=beide] .stilwerte{grid-column:1;grid-row:auto}
+}
+.gestaltung[data-vorschau] .rahmen{outline:1.5px dashed var(--rotstift)}
+.gestaltung[data-vorschau] .gestaltung-fenster .etikett{color:var(--rotstift)}
+
+/* Stilblatt: Farbfelder, Schriftprobe, Knopf und die sieben Werte. Entwurf in Bleistift, Festes in Tusche, wie im Steckbrief. */
+.stilblatt{display:grid;gap:12px;align-content:start;min-width:0;padding-top:1px}
+.stilblatt .farben{display:flex;gap:6px}
+.stilblatt .farben i{flex:1;height:36px;border-radius:7px;box-shadow:inset 0 0 0 1px var(--linie)}
+.stilblatt .probe{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 15px 15px;border-radius:9px;
+  background:var(--p-grund);box-shadow:inset 0 0 0 1px var(--linie);min-width:0}
+.stilblatt .probe-kopf{font:var(--p-gewicht-kopf) 21px/1.38 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf);color:var(--p-text);text-wrap:balance}
+.stilblatt .probe-text{font:13px/1.45 var(--p-schrift-text);color:var(--p-leise);text-wrap:pretty}
+.stilblatt .probe .k-button{margin-top:7px;max-width:100%}
+.stilwerte{display:grid;gap:1px;margin:2px 0 0}
+.stilwerte>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;gap:12px;min-height:27px;padding:2px 0;border-bottom:1px solid var(--linie)}
+.stilwerte>div:last-child{border-bottom:0}
+.stilwerte dt{font-size:12.5px;color:var(--leise);white-space:nowrap}
+.stilwerte dd{margin:0;justify-self:end;text-align:right;min-width:0;overflow-wrap:anywhere;padding:0 4px;border-radius:5px;
+  font:19px/1.1 'Caveat',cursive;color:var(--bleistift)}
+.stilwerte dd[data-darstellung=gewaehlt]{color:var(--gewaehlt);font-weight:600}
+.stilwerte dd[data-darstellung=entschieden]{font:500 12.5px/1.4 var(--f-ui);color:var(--text)}
+.stilwerte dd[data-darstellung=zu-pruefen]{color:var(--ocker)}
+.stilwerte dd[data-darstellung=vorschau]{color:var(--rotstift)}
+.stilwerte dd[data-hervorgehoben]{background:var(--flaeche2)}
+.stilwerte .tupfer{display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:50%;box-shadow:0 0 0 1px var(--linie)}
+.stilwerte dd:not([data-darstellung=entschieden]) .tupfer{vertical-align:1px}
+
+/* Schmal steht das Stilblatt unter dem Fenster, Farben und Probe neben den Werten. */
+@container skizze (max-width:760px){
+  .gestaltung{grid-template-columns:minmax(0,1fr)}
+  .stilblatt{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px;max-width:800px;width:100%;justify-self:center}
+  .stilblatt .etikett{grid-column:1/-1}
+  .stilblatt .farben,.stilblatt .probe{grid-column:1}
+  .stilwerte{grid-column:2;grid-row:2/4;margin:0}
+}
+@container skizze (max-width:460px){
+  .stilblatt{grid-template-columns:minmax(0,1fr)}
+  .stilwerte{grid-column:1;grid-row:auto}
+  .geraete-schalter{flex-wrap:wrap;max-width:100%}
+  .geraete-schalter button{flex:1;padding:6px 5px}
+}
+@container skizze (max-width:275px){
+  .geraete-schalter{display:grid;grid-template-columns:repeat(2,1fr);width:100%}
+}
+
+/* ---------- Bildkacheln der Fragekarte: je Option das gestaltete Fenster, verkleinert ---------- */
+.optionen.kacheln{--kachel:.325;display:flex;flex-wrap:wrap;gap:12px}
+.option.kachel{flex:none;min-height:0;padding:7px 7px 9px;gap:8px 7px;flex-direction:row;flex-wrap:wrap;align-content:flex-start;align-items:baseline;border-width:1.5px;background:var(--papier);
+  width:calc(640px * var(--kachel) + 17px)}
+.option.kachel:has(.hoch){width:calc(360px * var(--kachel) * 1.25 + 17px)}
+.bildkachel{display:block;flex:none;width:calc(640px * var(--kachel));height:calc(400px * var(--kachel));border-radius:6px;overflow:hidden;pointer-events:none;
+  box-shadow:0 0 0 1px var(--linie)}
+.bildkachel.hoch{--kachel-hoch:calc(var(--kachel) * 1.25);width:calc(360px * var(--kachel-hoch));height:calc(400px * var(--kachel))}
+.bildkachel .gestaltet{width:640px;zoom:var(--kachel)}
+.bildkachel.hoch .gestaltet{width:360px;zoom:var(--kachel-hoch)}
+.bildkachel .gestaltet *{transition:none}
+.bildkachel .gestaltet>*{border-radius:0;box-shadow:none}
+.bildkachel .gestaltet>.k-fenster>.k-inhalt{min-height:366px}
+.option.kachel .ziffer{font-size:15px;padding-left:3px}
+/* Passt der Hinweis nicht mehr neben den Namen, bekommt er selbst die nächste Zeile. */
+.option.kachel > .name{flex:1 1 max-content;min-width:0;max-width:calc(100% - 20px);font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.option.kachel .empfehlung{position:static;margin-left:auto;font-size:10px;letter-spacing:.06em;text-transform:uppercase;padding-right:3px}
+.option.kachel.empfohlen:not(.vormarkiert) .empfehlung{color:var(--rotstift)}
+.option.kachel[aria-pressed=true]{background:var(--papier);color:var(--text);border-color:var(--tusche);box-shadow:0 0 0 1.5px var(--tusche)}
+.option.kachel[aria-pressed=true] .ziffer{color:var(--leise);opacity:1}
+.option.kachel[aria-pressed=true] .empfehlung{opacity:1}
+@media (max-width:900px){.optionen.kacheln{--kachel:.25;gap:10px}}
+@media (max-width:560px){
+  .optionen.kacheln{--kachel:.195;gap:8px}
+  .optionen.kacheln:has(.hoch){--kachel:.28}
+  .option.kachel{gap:5px 6px}
+}
+
+/* ---------- Die gestaltete Zeichnung ---------- */
+/* Die Bausteine lesen in skizze.css die Variablen der Zeichen-Sprache; hier stehen sie für das Aussehen des Vorhabens. */
+.gestaltet{--g:var(--p-schriftgroesse);--l:var(--p-luft);
+  --strich:var(--p-linie-kraeftig);--strich-leise:var(--p-linie);--schrift:var(--p-text);--schrift-leise:var(--p-leise);--strichart:solid;--strichbreite:1px;--strichelung:none;
+  --fuellung:var(--p-mulde);--fuellung-kraeftig:var(--p-ton);--haupt-grund:var(--p-akzent);--haupt-schrift:var(--p-akzent-text);--haupt-rand:transparent;
+  --fenster-grund:var(--p-flaeche);--flaechen-grund:var(--p-grund);--flaechen-raster:var(--p-linie);--f-ui:var(--p-schrift-text);
+  --insel-oben:color-mix(in oklab,var(--p-akzent) 14%,var(--p-flaeche));--insel-links:color-mix(in oklab,var(--p-akzent) 26%,var(--p-flaeche));
+  --insel-rechts:color-mix(in oklab,var(--p-akzent) 40%,var(--p-flaeche));--insel-seite:color-mix(in oklab,var(--p-akzent) 33%,var(--p-flaeche));
+  --insel-unten:color-mix(in oklab,var(--p-akzent) 52%,var(--p-flaeche));--insel-dach:color-mix(in oklab,var(--p-akzent) 62%,var(--p-flaeche));
+  --insel-dunkel:color-mix(in oklab,var(--p-akzent) 82%,var(--p-text));--insel-krone:color-mix(in oklab,var(--p-akzent) 46%,var(--p-flaeche));--insel-figur:var(--p-flaeche);
+  --p-leiste:color-mix(in oklab,var(--p-text) 5%,var(--p-flaeche));
+  color:var(--p-text);font:var(--g)/1.45 var(--p-schrift-text);text-align:left;color-scheme:light;-webkit-font-smoothing:antialiased}
+.gestaltet[data-modus=dunkel]{color-scheme:dark;--p-leiste:color-mix(in oklab,black 28%,var(--p-flaeche))}
+.gestaltet *{transition:background-color .25s,border-color .25s,border-radius .25s,color .25s,box-shadow .25s}
+@media (prefers-reduced-motion:reduce){.gestaltet *{transition:none}}
+.gestaltet .t{display:block;min-width:0;overflow-wrap:break-word}
+.gestaltet .satzteil{display:inline}
+.gestaltet .ic{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gestaltet .ic.voll{fill:currentColor}
+
+/* Rahmen */
+.gestaltet .k-fenster{border:0;border-radius:11px;background:var(--p-grund);color:var(--p-text);font:var(--g)/1.45 var(--p-schrift-text);
+  box-shadow:0 0 0 1px var(--p-linie-kraeftig),0 2px 4px rgba(0,0,0,.05),0 26px 50px -26px rgba(0,0,0,.4)}
+.gestaltet>.k-fenster>.k-inhalt{min-height:330px}
+.gestaltet .k-leiste{min-height:38px;gap:12px;padding:7px 13px;border-bottom:1px solid var(--p-linie);background:var(--p-leiste);color:var(--p-leise);font:500 12px/1.2 var(--p-schrift-text)}
+.gestaltet .k-leiste .ic{width:14px;height:14px}
+.gestaltet .k-ampel{gap:7px}
+.gestaltet .k-ampel i{width:10px;height:10px;border:0;background:color-mix(in oklab,var(--p-text) 17%,transparent)}
+.gestaltet .k-tab{color:var(--p-text);font-weight:600}
+.gestaltet .k-adresse{min-height:24px;padding:3px 11px;background:var(--p-flaeche);box-shadow:inset 0 0 0 1px var(--p-linie);font:11.5px/1.2 var(--p-schrift-text)}
+.gestaltet .k-adresse .ic{width:11px;height:11px}
+.gestaltet .k-leiste .k-fenstertitel{color:var(--p-text);font-weight:600}
+.gestaltet .k-leiste .k-meta{font:11.5px/1.2 var(--p-schrift-text)}
+.gestaltet .k-fenster.art-handy{max-width:none;border-radius:32px;box-shadow:0 0 0 9px #16181d,0 0 0 10px rgba(128,128,128,.4),0 30px 50px -22px rgba(0,0,0,.5)}
+.gestaltet .k-fenster.art-handy .k-leiste{padding:11px 22px 7px;border-bottom:0;background:var(--p-grund);color:var(--p-text);font:600 12px/1.2 var(--p-schrift-text)}
+.gestaltet .k-fenster.art-handy .k-kerbe{width:74px;height:20px;border:0;background:#16181d;box-shadow:0 0 0 1px rgba(128,128,128,.3)}
+.gestaltet>.k-fenster.art-handy>.k-inhalt{min-height:500px;padding-bottom:10px}
+.gestaltet .k-fenster.art-terminal .k-inhalt{font-family:'JetBrains Mono',ui-monospace,monospace}
+.gestaltet .k-inhalt{background:var(--p-grund)}
+.gestaltet .k-dokument{gap:var(--l);padding:calc(var(--l)*1.7) calc(var(--l)*1.8);border:0;border-radius:var(--p-radius-klein);background:var(--p-flaeche);color:var(--p-text);
+  font:var(--g)/1.45 var(--p-schrift-text);box-shadow:0 0 0 1px var(--p-linie),0 2px 4px rgba(0,0,0,.05),0 22px 44px -24px rgba(0,0,0,.35)}
+.gestaltet .k-dokumentkopf{gap:4px;padding-bottom:var(--l);border-bottom:1px solid var(--p-linie)}
+.gestaltet .k-ausschnitt{border:1px solid var(--p-linie-kraeftig);border-radius:var(--p-radius);background:var(--p-grund);color:var(--p-text);font:var(--g)/1.45 var(--p-schrift-text)}
+.gestaltet .k-ausschnittkopf{padding:calc(var(--l)*.7) calc(var(--l)*1.1);border-bottom:1px solid var(--p-linie);background:var(--p-flaeche)}
+.gestaltet .k-ausschnitt>.k-inhalt{background-color:var(--p-grund);background-image:none}
+.gestaltet .k-karte{gap:var(--l);padding:calc(var(--l)*1.35);border:1px solid var(--p-karte-rand);border-radius:var(--p-radius);background:var(--p-karte-grund);box-shadow:var(--p-karte-schatten);
+  color:var(--p-text);font:var(--g)/1.45 var(--p-schrift-text)}
+.gestaltet .k-kennzahl{gap:.45em}
+.gestaltet .k-kennzahl .zahl{font:var(--p-gewicht-kopf) calc(var(--g)*2.05)/1.38 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf)}
+
+/* Anordnung */
+.gestaltet .k-kopfzeile{position:relative;gap:calc(var(--l)*.6) calc(var(--l)*.9);padding:calc(var(--l)*.85) calc(var(--l)*1.5);border-bottom:1px solid var(--p-linie);background:var(--p-flaeche)}
+.gestaltet[data-flaechen=schatten] .k-kopfzeile{z-index:1;border-bottom-color:transparent;box-shadow:0 1px 0 var(--p-linie),0 8px 18px -12px rgba(0,0,0,.4)}
+.gestaltet[data-flaechen=farbe] .k-kopfzeile{border-bottom-color:transparent;background:var(--p-ton)}
+.gestaltet .k-marke{gap:.6em}
+.gestaltet .k-logo{box-sizing:content-box;width:1.05em;height:1.05em;padding:.28em;border-radius:var(--p-radius-klein);background:var(--p-akzent);color:var(--p-akzent-text);stroke-width:1.7;font-size:calc(var(--g)*1.15)}
+.gestaltet .k-wortmarke{font:var(--p-gewicht-kopf) calc(var(--g)*1.18)/1.4 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf)}
+.gestaltet .k-kopftitel{font:var(--p-gewicht-kopf) calc(var(--g)*1.14)/1.4 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf)}
+.gestaltet .k-stapel{gap:var(--l)}
+.gestaltet .k-stapel.polster{gap:calc(var(--l)*1.15);padding:calc(var(--l)*1.6) calc(var(--l)*1.5) calc(var(--l)*1.9)}
+.gestaltet>.k-fenster:not(.art-handy)>.k-inhalt>.k-stapel.polster{width:100%;max-width:calc(var(--g)*46)}
+.gestaltet .k-stapel>:is(.k-button,.k-chip,.k-zoomleiste,.k-avatar,.k-avatare,.k-verweis,.k-marke,.k-umschalter,.k-menue){align-self:flex-start;max-width:100%}
+.gestaltet .k-fenster.art-handy .k-stapel>.k-button{align-self:stretch}
+.gestaltet .k-reihe{gap:calc(var(--l)*.7)}
+.gestaltet .k-teilung>:last-child,.gestaltet .k-spalten>*+*{border-color:var(--p-linie)}
+.gestaltet .k-teilung>:last-child{background:var(--p-flaeche)}
+.gestaltet[data-flaechen=farbe] .k-teilung>:last-child{background:var(--p-ton);border-color:transparent}
+.gestaltet .k-abschnitt{gap:calc(var(--l)*.7)}
+.gestaltet .k-trenner{gap:var(--l);color:var(--p-leise);font-size:calc(var(--g)*.84)}
+.gestaltet .k-trenner .ln{border-top:1px solid var(--p-linie)}
+
+/* Text */
+.gestaltet :is(.k-h1,.k-h2,.k-h3){font-family:var(--p-schrift-kopf);font-weight:var(--p-gewicht-kopf);letter-spacing:var(--p-sperrung-kopf);color:var(--p-text)}
+.gestaltet .k-h1{font-size:calc(var(--g)*1.72);line-height:1.38}
+.gestaltet .k-h2{font-size:calc(var(--g)*1.34);line-height:1.38}
+.gestaltet .k-h3{font-size:calc(var(--g)*1.08);line-height:1.4}
+.gestaltet .k-h4{font:600 calc(var(--g)*.76)/1.3 var(--p-schrift-text);letter-spacing:.075em;color:var(--p-leise)}
+.gestaltet .k-p{font-size:var(--g);line-height:1.5;color:var(--p-text)}
+.gestaltet .k-p.leise{color:var(--p-leise)}
+.gestaltet .k-meta{font:calc(var(--g)*.86)/1.4 var(--p-schrift-text);color:var(--p-leise)}
+.gestaltet .k-verweis{font:500 calc(var(--g)*.93)/1.35 var(--p-schrift-text);color:var(--p-akzent-schrift);text-decoration-thickness:1px;text-underline-offset:3px}
+.gestaltet .k-code{padding:calc(var(--l)*.7) calc(var(--l)*.9);border-radius:var(--p-radius-klein);background:var(--p-mulde);font:calc(var(--g)*.88)/1.55 'JetBrains Mono',ui-monospace,monospace;color:var(--p-text)}
+.gestaltet .k-zitat{gap:3px;padding-left:calc(var(--l)*.9);border-left:3px solid var(--p-akzent);font-size:var(--g);line-height:1.45;color:var(--p-text)}
+.gestaltet .k-insel .k-zitat{padding-left:0;border-left:0}
+.gestaltet .k-punkt{gap:.55em;font-size:var(--g);line-height:1.4;color:var(--p-text)}
+.gestaltet .k-punkt .ic{width:1.1em;height:1.1em;margin-top:.14em;color:var(--p-akzent-schrift)}
+
+/* Bedienung */
+.gestaltet .k-feld{gap:calc(var(--l)*.45)}
+.gestaltet .k-beschriftung{font:600 calc(var(--g)*.86)/1.3 var(--p-schrift-text);color:var(--p-text)}
+.gestaltet .k-eingabe{gap:.6em;min-height:calc(var(--g)*1.45 + var(--l)*1.5);padding:calc(var(--l)*.7) calc(var(--l)*.95);border:1px solid var(--p-feld-rand);border-radius:var(--p-radius-klein);
+  background:var(--p-feld-grund);box-shadow:var(--p-feld-schatten);font-size:var(--g);color:var(--p-text)}
+.gestaltet .k-eingabe .ic{color:var(--p-leise)}
+.gestaltet .k-eingabe .platzhalter{color:var(--p-leise)}
+.gestaltet .k-eingabe.mehrzeilig{min-height:calc(var(--g)*3.6 + var(--l)*1.5)}
+.gestaltet .k-eingabe .schreibmarke{width:2px;background:var(--p-akzent)}
+.gestaltet .k-eingabe.aktiv{border-color:var(--p-akzent);box-shadow:0 0 0 3px color-mix(in oklab,var(--p-akzent) 26%,transparent)}
+.gestaltet .k-button{gap:.5em;min-height:calc(var(--g)*1.45 + var(--l)*1.4);padding:calc(var(--l)*.6) calc(var(--l)*1.35);border:1px solid var(--p-feld-rand);border-radius:var(--p-radius-knopf);
+  background:var(--p-feld-grund);box-shadow:var(--p-feld-schatten);font:600 calc(var(--g)*.96)/1.2 var(--p-schrift-text);color:var(--p-text)}
+.gestaltet[data-flaechen=farbe] .k-button{background:var(--p-ton);color:var(--p-akzent-schrift)}
+.gestaltet[data-flaechen=farbe] .k-kopfzeile .k-button{background:var(--p-flaeche)}
+.gestaltet .k-button.betont{background:var(--p-akzent);color:var(--p-akzent-text);border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.gestaltet[data-flaechen=schatten] .k-button.betont{box-shadow:0 1px 2px rgba(0,0,0,.14),0 10px 18px -8px color-mix(in oklab,var(--p-akzent) 70%,transparent)}
+.gestaltet .k-button.leise{background:none;border-color:transparent;box-shadow:none;color:var(--p-akzent-schrift)}
+.gestaltet .k-button.klein{min-height:calc(var(--g)*1.4 + var(--l)*.75);padding:calc(var(--l)*.3) calc(var(--l)*.95);font-size:calc(var(--g)*.88)}
+.gestaltet .k-chip{gap:.45em;min-height:0;padding:.3em .85em;border:0;border-radius:var(--p-radius-knopf);background:var(--p-ton);font:600 calc(var(--g)*.84)/1.3 var(--p-schrift-text);color:var(--p-akzent-schrift)}
+.gestaltet .k-livepunkt{background:currentColor;box-shadow:0 0 0 3px color-mix(in oklab,currentColor 22%,transparent)}
+.gestaltet .k-schalter{gap:.75em;font:500 var(--g)/1.3 var(--p-schrift-text);color:var(--p-text)}
+.gestaltet .k-bahn{width:38px;height:22px;border:0;border-radius:var(--p-radius-knopf);background:var(--p-linie-kraeftig)}
+.gestaltet .k-bahn i{top:3px;left:3px;width:16px;height:16px;border:0;border-radius:var(--p-radius-knopf);background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gestaltet .k-bahn.an{background:var(--p-akzent)}
+.gestaltet .k-bahn.an i{right:3px;background:var(--p-akzent-text)}
+.gestaltet .k-umschalter{gap:2px;padding:3px;border:0;border-radius:var(--p-radius-knopf);background:var(--p-mulde)}
+.gestaltet .k-umschalter .t{padding:.45em .95em;border-radius:var(--p-radius-knopf);font-size:calc(var(--g)*.88);color:var(--p-leise)}
+.gestaltet .k-umschalter .an{background:var(--p-flaeche);color:var(--p-text);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.gestaltet .k-reiter{gap:2px calc(var(--l)*1.6);padding:0 calc(var(--l)*1.5);border-bottom:1px solid var(--p-linie)}
+.gestaltet .k-stapel>.k-reiter{padding:0}
+.gestaltet .k-reiter .t{padding:calc(var(--l)*.75) 0 calc(var(--l)*.7);font-size:calc(var(--g)*.93);color:var(--p-leise)}
+.gestaltet .k-reiter .an{color:var(--p-akzent-schrift);font-weight:600;box-shadow:inset 0 -2px 0 var(--p-akzent)}
+.gestaltet .k-zoomleiste{gap:2px;padding:3px;border:1px solid var(--p-linie);border-radius:var(--p-radius-knopf);background:var(--p-flaeche);box-shadow:var(--p-karte-schatten)}
+.gestaltet .k-zoomleiste .stufenname{padding:.4em 1em;border-radius:var(--p-radius-knopf);font-size:calc(var(--g)*.86);color:var(--p-leise)}
+.gestaltet .k-zoomleiste .an{background:var(--p-akzent);color:var(--p-akzent-text);font-weight:600}
+.gestaltet .k-zoomleiste .taste{width:2em;height:1.9em;color:var(--p-leise)}
+.gestaltet .k-fortschritt{gap:calc(var(--l)*.5)}
+.gestaltet .k-balken{height:7px;border:0;border-radius:var(--p-radius-knopf);background:color-mix(in oklab,var(--p-text) 11%,transparent)}
+.gestaltet .k-balken i{background:var(--p-akzent);border-radius:inherit}
+.gestaltet .k-menue{gap:2px;padding:4px;border:1px solid var(--p-linie);border-radius:var(--p-radius-klein);background:var(--p-flaeche);box-shadow:var(--p-karte-schatten)}
+.gestaltet .k-menuepunkt{gap:.45em;padding:.4em .7em;border-radius:var(--p-radius-klein);font-size:calc(var(--g)*.86);color:var(--p-text)}
+
+/* Inhalte */
+.gestaltet .k-avatar{width:2.5em;height:2.5em;border:0;background:var(--p-ton);font:700 calc(var(--g)*.8)/1 var(--p-schrift-text);color:var(--p-akzent-schrift)}
+.gestaltet .k-avatar .t{line-height:1.4}
+.gestaltet .k-avatare{gap:.7em}
+.gestaltet .k-avatarreihe i{width:2.6em;height:2.6em;margin-left:-.65em;border:2px solid var(--p-flaeche);background:var(--p-ton);font:700 calc(var(--g)*.72)/1 var(--p-schrift-text);color:var(--p-akzent-schrift)}
+.gestaltet .k-eintrag{gap:calc(var(--l)*.9);padding:calc(var(--l)*.75) 0;border-bottom:1px solid var(--p-linie);color:var(--p-text)}
+.gestaltet .k-eintrag:first-child{padding-top:0}
+.gestaltet .k-eintrag:last-child{padding-bottom:0;border-bottom:0}
+.gestaltet .k-eintragsymbol{width:2.3em;height:2.3em;border:0;border-radius:var(--p-radius-klein);background:var(--p-ton);color:var(--p-akzent-schrift)}
+.gestaltet .k-eintragtext{gap:2px}
+.gestaltet .k-eintragtitel{font-size:var(--g);font-weight:560}
+.gestaltet .k-eintrag>.ic{color:var(--p-leise)}
+.gestaltet .k-tabelle{font-size:calc(var(--g)*.93);line-height:1.4;color:var(--p-text)}
+.gestaltet .k-tabelle .zelle{padding:calc(var(--l)*.62) calc(var(--l)*.9) calc(var(--l)*.62) 0;border-bottom:1px solid var(--p-linie)}
+.gestaltet .k-tabelle .kopf{font-size:calc(var(--g)*.76);letter-spacing:.075em;color:var(--p-leise);border-bottom-color:var(--p-linie-kraeftig)}
+.gestaltet .k-ablage{gap:calc(var(--l)*.5);padding:calc(var(--l)*1.8) var(--l);border:1.5px dashed var(--p-linie-kraeftig);border-radius:var(--p-radius);background:var(--p-mulde);color:var(--p-text)}
+.gestaltet .k-ablage>.ic{width:1.7em;height:1.7em;color:var(--p-akzent-schrift)}
+.gestaltet .k-ablagetitel{font-size:var(--g);font-weight:600}
+.gestaltet .k-datei{gap:calc(var(--l)*.5) calc(var(--l)*.9);color:var(--p-text)}
+.gestaltet .k-bild{gap:calc(var(--l)*.5);min-height:calc(var(--g)*8);padding:var(--l);border:0;border-radius:var(--p-radius-klein);
+  background:linear-gradient(135deg,var(--p-ton),var(--p-mulde));color:var(--p-akzent-schrift)}
+.gestaltet .k-bild>.ic{width:1.9em;height:1.9em}
+
+/* Bildfläche und Inseln */
+.gestaltet .k-bildflaeche{background-color:var(--p-grund)}
+.gestaltet :is(.k-stapel,.k-karte)>.k-bildflaeche{border:1px solid var(--p-linie);border-radius:var(--p-radius-klein)}
+.gestaltet .k-flaechenkopf{gap:calc(var(--l)*.7);padding:var(--l) calc(var(--l)*1.2) 0}
+.gestaltet .k-flaechenfuss{gap:calc(var(--l)*.7) var(--l);padding:calc(var(--l)*.9) calc(var(--l)*1.2) calc(var(--l)*1.2)}
+.gestaltet .k-insel{gap:calc(var(--l)*.5);padding:calc(var(--l)*.6) calc(var(--l)*.5) calc(var(--l)*.8);border-radius:var(--p-radius);color:var(--p-text)}
+.gestaltet .k-insel.markiert{border:1px solid var(--p-karte-rand);background:var(--p-karte-grund);box-shadow:var(--p-karte-schatten)}
+.gestaltet .k-illustration{color:var(--p-text)}
+.gestaltet .k-illustration svg *{stroke:color-mix(in oklab,var(--p-akzent) 45%,var(--p-text));stroke-width:.9}
+.gestaltet .k-inseltitel{font:var(--p-gewicht-kopf) calc(var(--g)*1.04)/1.4 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf)}
+.gestaltet .k-insel.klein .k-inseltitel{font:600 calc(var(--g)*.84)/1.25 var(--p-schrift-text);letter-spacing:0}
+.gestaltet .k-inselaussage{font-size:calc(var(--g)*.86);color:var(--p-leise)}
+.gestaltet .k-szene{gap:calc(var(--l)*.45);padding:calc(var(--l)*.6);border:1px solid var(--p-karte-rand);border-radius:var(--p-radius-klein);background:var(--p-karte-grund);box-shadow:var(--p-karte-schatten);color:var(--p-text)}
+.gestaltet .k-szenentitel{font-size:calc(var(--g)*.82)}
+
+/* Chat und Videokacheln */
+.gestaltet .k-chat{color:var(--p-text)}
+.gestaltet .k-chatkopf{padding:calc(var(--l)*.85) calc(var(--l)*1.1);border-bottom:1px solid var(--p-linie);font-size:calc(var(--g)*.93)}
+.gestaltet .k-nachrichten{gap:calc(var(--l)*.85);padding:calc(var(--l)*1.1)}
+.gestaltet .k-chateingabe{margin:auto calc(var(--l)*1.1) calc(var(--l)*1.1);padding:calc(var(--l)*.7) calc(var(--l)*.95);border:1px solid var(--p-feld-rand);border-radius:var(--p-radius-klein);
+  background:var(--p-feld-grund);box-shadow:var(--p-feld-schatten);font-size:calc(var(--g)*.93);color:var(--p-leise)}
+.gestaltet .k-blase{gap:calc(var(--l)*.45);padding:calc(var(--l)*.75) calc(var(--l)*.95);border:1px solid var(--p-karte-rand);border-radius:var(--p-radius) var(--p-radius) var(--p-radius) 4px;
+  background:var(--p-karte-grund);box-shadow:var(--p-karte-schatten);color:var(--p-text)}
+.gestaltet .k-blase.betont{border-color:transparent;background:var(--p-ton);box-shadow:none}
+.gestaltet[data-flaechen=farbe] .k-blase:not(.betont){background:var(--p-mulde)}
+.gestaltet .k-blasenkopf{gap:.5em;font-size:calc(var(--g)*.86)}
+.gestaltet .k-blasenkopf .k-logo{font-size:calc(var(--g)*.7)}
+.gestaltet .k-blase .k-p{font-size:calc(var(--g)*.96)}
+.gestaltet .k-kacheln{gap:calc(var(--l)*.7);padding:var(--l)}
+.gestaltet .k-kachel{gap:calc(var(--l)*.5);border:0;border-radius:var(--p-radius-klein);background:var(--p-mulde);color:var(--p-text)}
+.gestaltet .k-kachel.betont{border:0;background:var(--p-ton);box-shadow:inset 0 0 0 2px var(--p-akzent)}
+.gestaltet .k-kachel .k-logo{font-size:calc(var(--g)*1.5)}
+.gestaltet .k-kachelname{font-size:calc(var(--g)*.8);color:var(--p-leise)}
+
+/* Kasten mit Eigenschaften und Beispiel der Daten, falls sie auf einem Screen stehen */
+.gestaltet .k-knoten{gap:calc(var(--l)*.7);padding:var(--l) calc(var(--l)*1.1) calc(var(--l)*1.1);border:1px solid var(--p-karte-rand);border-radius:var(--p-radius);background:var(--p-karte-grund);
+  box-shadow:var(--p-karte-schatten);color:var(--p-text);font:var(--g)/1.45 var(--p-schrift-text)}
+.gestaltet .k-knotenkopf{gap:.6em}
+.gestaltet .k-knotenkopf .ic{color:var(--p-akzent-schrift)}
+.gestaltet .k-knotentitel{font:var(--p-gewicht-kopf) calc(var(--g)*1.04)/1.4 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf)}
+.gestaltet .k-zeile{font-size:calc(var(--g)*.9);color:var(--p-leise)}
+.gestaltet .k-beispiel{gap:.6em;padding:calc(var(--l)*.6) calc(var(--l)*.85);border-radius:var(--p-radius-klein);background:var(--p-mulde);font:calc(var(--g)*.86)/1.4 'JetBrains Mono',ui-monospace,monospace;color:var(--p-text)}
+
+/* ---------- Geräte: dasselbe Fenster für Handy und Desktop angeordnet (ADR 0004: Die Seite ordnet an) ---------- */
+/* Handy. Spalten und Teilung stapeln sich; die Kopfzeile wird knapp; eine Seitenleiste mit Liste oder Menü rückt als
+   Leiste nach oben; Reihen brechen um; Tabellen ab drei Spalten werden je Zeile ein Stapel aus Spalte und Wert. */
+.gestaltet[data-geraet=handy] .k-kopfzeile{gap:calc(var(--l)*.5);padding:calc(var(--l)*.7) calc(var(--l)*1.2)}
+.gestaltet[data-geraet=handy] .k-kopfzeile>.k-meta,.gestaltet[data-geraet=handy] .k-kopfzeile .k-avatare>.k-meta{display:none}
+.gestaltet[data-geraet=handy] .k-kopfzeile .k-button{min-height:calc(var(--g)*1.4 + var(--l)*.75);padding:calc(var(--l)*.3) calc(var(--l)*.8);font-size:calc(var(--g)*.88)}
+.gestaltet[data-geraet=handy] .k-kopfzeile .k-button:has(.ic)>.t{display:none}
+.gestaltet[data-geraet=handy] .k-kopfzeile .k-button:has(.ic){padding-inline:calc(var(--l)*.55)}
+.gestaltet[data-geraet=handy] .k-stapel.polster{padding:calc(var(--l)*1.3) calc(var(--l)*1.2) calc(var(--l)*1.5)}
+.gestaltet[data-geraet=handy] .k-reihe>:is(.k-feld,.k-eingabe){flex-basis:100%}
+.gestaltet[data-geraet=handy] .k-reihe:not(.verteilt)>.k-button.betont{flex:1 1 100%}
+.gestaltet[data-geraet=handy] .k-stapel>.k-button{align-self:stretch}
+.gestaltet[data-geraet=handy] :is(.k-teilung,.k-spalten){grid-template-columns:minmax(0,1fr)}
+.gestaltet[data-geraet=handy] .k-teilung>:last-child,.gestaltet[data-geraet=handy] .k-spalten>*+*{border-left:0;border-top:1px solid var(--p-linie)}
+.gestaltet[data-geraet=handy] .k-teilung>:last-child:has(>:is(.k-liste,.k-menue)){order:-1;gap:calc(var(--l)*.6);padding:calc(var(--l)*.7) calc(var(--l)*1.2);border-top:0;border-bottom:1px solid var(--p-linie)}
+.gestaltet[data-geraet=handy] .k-teilung>:last-child>:is(.k-liste,.k-menue){flex-direction:row;flex-wrap:wrap;justify-content:flex-start;align-self:stretch;gap:calc(var(--l)*.45);padding:0;border:0;background:none;box-shadow:none}
+.gestaltet[data-geraet=handy] .k-teilung>:last-child>.k-liste>.k-eintrag{display:flex;gap:.45em;padding:.3em .8em .3em .35em;border:0;border-radius:var(--p-radius-knopf);background:var(--p-mulde)}
+.gestaltet[data-geraet=handy] .k-teilung>:last-child>.k-liste>.k-eintrag:not(:has(.k-eintragsymbol)){padding-left:.8em}
+.gestaltet[data-geraet=handy] .k-teilung>:last-child>.k-liste>.k-eintrag :is(.k-meta,.k-eintragtext~.ic){display:none}
+.gestaltet[data-geraet=handy] .k-teilung>:last-child>.k-liste>.k-eintrag .k-eintragsymbol{width:1.7em;height:1.7em;border-radius:var(--p-radius-knopf)}
+.gestaltet[data-geraet=handy] .k-teilung>:last-child>.k-liste>.k-eintrag .k-eintragtitel{font-size:calc(var(--g)*.88)}
+.gestaltet[data-geraet=handy] .k-teilung>:last-child>.k-menue>.k-menuepunkt{background:var(--p-mulde);border-radius:var(--p-radius-knopf)}
+.gestaltet[data-geraet=handy] .k-tabelle:not([data-spalten="1"],[data-spalten="2"]){display:flex;flex-direction:column}
+.gestaltet[data-geraet=handy] .k-tabelle:not([data-spalten="1"],[data-spalten="2"]) .kopf{display:none}
+.gestaltet[data-geraet=handy] .k-tabelle:not([data-spalten="1"],[data-spalten="2"]) .zelle{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:calc(var(--l)*.8);padding:calc(var(--l)*.28) 0;border-bottom:0}
+.gestaltet[data-geraet=handy] .k-tabelle:not([data-spalten="1"],[data-spalten="2"]) .zelle::before{content:attr(data-spalte);font-size:calc(var(--g)*.8);font-weight:400;color:var(--p-leise);overflow-wrap:anywhere}
+.gestaltet[data-geraet=handy] .k-tabelle:not([data-spalten="1"],[data-spalten="2"]) .zelle.anfang{margin-top:calc(var(--l)*.55);padding-top:calc(var(--l)*.7);border-top:1px solid var(--p-linie);font-weight:600}
+.gestaltet[data-geraet=handy] .k-tabelle .kopf+.zelle.anfang{margin-top:0;padding-top:0;border-top:0}
+/* Desktop. Ein als Handy entworfenes Fenster bekommt eine mittige Spalte begrenzter Breite statt gestreckter Zeilen. */
+.gestaltet[data-geraet=desktop][data-entworfen=handy]>.k-fenster>.k-inhalt{min-height:400px}
+.gestaltet[data-geraet=desktop][data-entworfen=handy]>.k-fenster>.k-inhalt>*{align-self:center;width:100%;max-width:calc(var(--g)*38)}
+.gestaltet[data-geraet=desktop][data-entworfen=handy]>.k-fenster>.k-inhalt>:is(.k-kopfzeile,.k-reiter){max-width:none;padding-inline:max(calc(var(--l)*1.5),calc(50% - var(--g)*19 + var(--l)*1.5))}
+
+/* ---------- Erweiterung des Baukastens (Ticket #29) ---------- */
+/* Statusfarben eines Hinweises und eines Trends: fest, weil Gelingen, Warnung und Fehler in jeder Gestaltung dasselbe
+   heißen; Fläche und Schrift mischen sich aus ihnen und den Tönen des Vorhabens, damit sie hell wie dunkel stimmen. */
+.gestaltet{--p-erfolg:#1f9d63;--p-warnung:#cf8a17;--p-fehler:#d6453b;--p-schwebe:0 1px 2px rgba(0,0,0,.06),0 14px 28px -14px rgba(0,0,0,.42)}
+
+/* Bedienung */
+.gestaltet .k-auswahl>.ic{color:var(--p-leise)}
+.gestaltet .k-auswahl.offen{border-color:var(--p-akzent);box-shadow:0 0 0 3px color-mix(in oklab,var(--p-akzent) 26%,transparent)}
+.gestaltet .k-auswahlliste{padding:4px;border:1px solid var(--p-linie);border-radius:var(--p-radius-klein);background:var(--p-flaeche);box-shadow:var(--p-schwebe)}
+.gestaltet .k-auswahlpunkt{padding:.45em .7em;border-radius:calc(var(--p-radius-klein)*.7);font-size:calc(var(--g)*.93);color:var(--p-text)}
+.gestaltet .k-auswahlpunkt.an{background:var(--p-ton);color:var(--p-akzent-schrift);font-weight:600}
+.gestaltet .k-monat{gap:calc(var(--l)*.5);max-width:calc(var(--g)*20);padding:calc(var(--l)*.8) calc(var(--l)*.9) calc(var(--l)*.9);border:1px solid var(--p-linie);border-radius:var(--p-radius);
+  background:var(--p-flaeche);box-shadow:var(--p-schwebe);color:var(--p-text)}
+.gestaltet .k-monatskopf{color:var(--p-leise)}
+.gestaltet .k-monatsname{font:var(--p-gewicht-kopf) calc(var(--g)*.98)/1.4 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf);color:var(--p-text)}
+.gestaltet .k-monatsraster{font:calc(var(--g)*.82)/1 var(--p-schrift-text)}
+.gestaltet .k-monatsraster .wochentag{font-size:calc(var(--g)*.7);color:var(--p-leise)}
+.gestaltet .k-monatsraster .tag{max-width:2.5em;border-radius:var(--p-radius-knopf)}
+.gestaltet .k-monatsraster .tag.an{background:var(--p-akzent);color:var(--p-akzent-text);box-shadow:none}
+.gestaltet .k-regler{gap:calc(var(--l)*.5)}
+.gestaltet .k-reglername{font:500 var(--g)/1.3 var(--p-schrift-text);color:var(--p-text)}
+.gestaltet .k-schiene{margin:8px 9px;border:0;border-radius:var(--p-radius-knopf);background:color-mix(in oklab,var(--p-text) 11%,transparent)}
+.gestaltet .k-schiene i{background:var(--p-akzent)}
+.gestaltet .k-schiene b{width:18px;height:18px;margin:-9px 0 0 -9px;border:0;border-radius:var(--p-radius-knopf);background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 2px 5px rgba(0,0,0,.3)}
+.gestaltet .k-dialogflaeche{padding:calc(var(--l)*2.4) calc(var(--l)*1.4);background:color-mix(in oklab,black 36%,var(--p-grund))}
+.gestaltet[data-modus=dunkel] .k-dialogflaeche{background:color-mix(in oklab,black 58%,var(--p-grund))}
+.gestaltet :is(.k-stapel,.k-karte)>.k-dialogflaeche{border-radius:var(--p-radius)}
+.gestaltet .k-dialog{gap:var(--l);max-width:calc(var(--g)*27);padding:calc(var(--l)*1.5) calc(var(--l)*1.6) calc(var(--l)*1.6);border:1px solid var(--p-karte-rand);border-radius:var(--p-radius);
+  background:var(--p-flaeche);box-shadow:0 2px 6px rgba(0,0,0,.14),0 30px 60px -24px rgba(0,0,0,.65);color:var(--p-text)}
+.gestaltet .k-dialogkopf .ic{color:var(--p-leise)}
+.gestaltet .k-hinweis{--hz:var(--p-akzent);gap:.7em;padding:calc(var(--l)*.8) calc(var(--l)*1.1);border:1px solid color-mix(in oklab,var(--hz) 35%,var(--p-flaeche));border-radius:var(--p-radius-klein);
+  background:color-mix(in oklab,var(--hz) 12%,var(--p-flaeche));font-size:calc(var(--g)*.93);line-height:1.45;color:var(--p-text)}
+.gestaltet .k-hinweis.status-erfolg{--hz:var(--p-erfolg)}
+.gestaltet .k-hinweis.status-warnung{--hz:var(--p-warnung)}
+.gestaltet .k-hinweis.status-fehler{--hz:var(--p-fehler)}
+.gestaltet .k-hinweis>.ic{margin-top:.14em;color:color-mix(in oklab,var(--hz) 70%,var(--p-text))}
+.gestaltet .k-inhalt>.k-hinweis{padding-inline:calc(var(--l)*1.5);border-width:0 0 1px;border-radius:0}
+.gestaltet .k-hinweis>.aktion{color:var(--p-leise)}
+.gestaltet .k-leer{gap:calc(var(--l)*.7);padding:calc(var(--l)*2.2) var(--l);color:var(--p-text)}
+.gestaltet .k-leerbild{width:3.7em;height:3.7em;border:0;background:var(--p-ton);color:var(--p-akzent-schrift)}
+.gestaltet .k-leerbild .ic{width:1.55em;height:1.55em}
+.gestaltet .k-leeraktionen{gap:calc(var(--l)*.7);margin-top:calc(var(--l)*.4)}
+
+/* Navigation */
+.gestaltet .k-navigation{gap:calc(var(--l)*1.3);padding:calc(var(--l)*1.3) calc(var(--l)*.8);background:var(--p-flaeche);color:var(--p-text)}
+.gestaltet[data-flaechen=farbe] .k-navigation{background:var(--p-ton)}
+.gestaltet .k-teilung:has(>.k-navigation:first-child){grid-template-columns:minmax(0,calc(var(--g)*14.5)) minmax(0,1fr)}
+.gestaltet .k-teilung:has(>.k-navigation:first-child)>:last-child{background:none;border-color:var(--p-linie)}
+.gestaltet .k-gruppe>.k-h4{padding:0 calc(var(--l)*.7) calc(var(--l)*.4)}
+.gestaltet .k-ziel{gap:.65em;padding:calc(var(--l)*.5) calc(var(--l)*.7);border-radius:var(--p-radius-klein);font-size:calc(var(--g)*.96);color:var(--p-text)}
+.gestaltet .k-ziel .ic{color:var(--p-leise)}
+.gestaltet .k-ziel.an{background:var(--p-ton);color:var(--p-akzent-schrift);font-weight:600}
+.gestaltet[data-flaechen=farbe] .k-navigation .k-ziel.an{background:var(--p-flaeche)}
+.gestaltet .k-ziel.an .ic{color:inherit}
+.gestaltet .k-zaehler{min-width:1.9em;padding:.1em .6em;border:0;border-radius:var(--p-radius-knopf);background:var(--p-mulde);font:600 calc(var(--g)*.74)/1.5 var(--p-schrift-text);color:var(--p-leise)}
+.gestaltet .k-ziel.an .k-zaehler{background:var(--p-akzent);color:var(--p-akzent-text)}
+.gestaltet .k-fussleiste{padding:calc(var(--l)*.5) calc(var(--l)*.6) calc(var(--l)*.35);border-top:1px solid var(--p-linie);background:var(--p-flaeche)}
+.gestaltet>.k-fenster.art-handy>.k-inhalt:has(>.k-fussleiste:last-child){padding-bottom:0}
+.gestaltet .k-fenster.art-handy .k-fussleiste{padding-bottom:calc(var(--l)*.9 + 6px)}
+.gestaltet .k-fussleiste .k-ziel{gap:.3em;padding:.35em .2em;background:none;font-size:calc(var(--g)*.72);font-weight:500;color:var(--p-leise)}
+.gestaltet .k-fussleiste .k-ziel .ic{width:1.9em;height:1.9em;color:inherit}
+.gestaltet .k-fussleiste .k-ziel.an{background:none;color:var(--p-akzent-schrift);font-weight:600}
+.gestaltet .k-brotkruemel{gap:.25em .45em;font-size:calc(var(--g)*.88);color:var(--p-leise)}
+.gestaltet .k-brotkruemel .ic{width:.95em;height:.95em}
+.gestaltet .k-brotkruemel .an{color:var(--p-text);font-weight:600}
+.gestaltet .k-schrittfolge{color:var(--p-leise)}
+.gestaltet .k-schrittfolge li{gap:.5em;font-size:calc(var(--g)*.82)}
+.gestaltet .k-schrittfolge li+li::before{top:calc(var(--g)*.9 - 1px);left:calc(-50% + var(--g)*1.3);right:calc(50% + var(--g)*1.3);border-top:2px solid var(--p-linie)}
+.gestaltet .k-schrittfolge .nr{width:calc(var(--g)*1.8);height:calc(var(--g)*1.8);border:0;background:var(--p-mulde);font:700 calc(var(--g)*.78)/1 var(--p-schrift-text);color:var(--p-leise)}
+.gestaltet .k-schrittfolge .nr .ic{width:1.15em;height:1.15em}
+.gestaltet .k-schrittfolge .fertig .nr{background:var(--p-ton);color:var(--p-akzent-schrift)}
+.gestaltet .k-schrittfolge .fertig+li::before{border-top-color:var(--p-akzent)}
+.gestaltet .k-schrittfolge .an{color:var(--p-text)}
+.gestaltet .k-schrittfolge .an .nr{background:var(--p-akzent);color:var(--p-akzent-text)}
+
+/* Grafiken */
+.gestaltet .k-diagramm{gap:var(--l);color:var(--p-text)}
+.gestaltet .k-reihe>.k-diagramm{flex-basis:calc(var(--g)*18)}
+.gestaltet .k-reihe:has(>.k-diagramm){gap:calc(var(--l)*1.6)}
+.gestaltet .k-saeulen{gap:calc(var(--l)*.6);height:calc(var(--g)*9.5)}
+.gestaltet .k-saeule i{border:0;border-radius:calc(var(--p-radius-klein)*.6) calc(var(--p-radius-klein)*.6) 0 0;background:color-mix(in oklab,var(--p-akzent) 32%,var(--p-flaeche))}
+.gestaltet .k-saeule.spitze i{background:var(--p-akzent)}
+.gestaltet :is(.k-saeule,.k-achse) .t{font:calc(var(--g)*.72)/13px var(--p-schrift-text);color:var(--p-leise)}
+.gestaltet .k-verlauf{height:calc(var(--g)*8.5);border-bottom:1px solid var(--p-linie);background:repeating-linear-gradient(to bottom,transparent 0 calc(33.3% - 1px),var(--p-linie) calc(33.3% - 1px) 33.3%)}
+.gestaltet .gr-linie{stroke:var(--p-akzent);stroke-width:2.2}
+.gestaltet .gr-flaeche{fill:color-mix(in oklab,var(--p-akzent) 16%,transparent);opacity:1}
+.gestaltet .k-endpunkt{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border:2.5px solid var(--p-akzent);background:var(--p-flaeche)}
+.gestaltet .k-ring{width:calc(var(--g)*7.6);height:calc(var(--g)*7.6)}
+.gestaltet :is(.gr-teil,.gr-tupfer){--teil:var(--p-akzent);opacity:1}
+.gestaltet :is(.gr-teil,.gr-tupfer).t1{--teil:color-mix(in oklab,var(--p-akzent) 60%,var(--p-flaeche))}
+.gestaltet :is(.gr-teil,.gr-tupfer).t2{--teil:color-mix(in oklab,var(--p-akzent) 36%,var(--p-flaeche))}
+.gestaltet :is(.gr-teil,.gr-tupfer).t3{--teil:color-mix(in oklab,var(--p-text) 42%,var(--p-flaeche))}
+.gestaltet :is(.gr-teil,.gr-tupfer).t4{--teil:color-mix(in oklab,var(--p-text) 24%,var(--p-flaeche))}
+.gestaltet :is(.gr-teil,.gr-tupfer).t5{--teil:color-mix(in oklab,var(--p-text) 12%,var(--p-flaeche))}
+.gestaltet .gr-teil{stroke:var(--teil)}
+.gestaltet .gr-tupfer{background:var(--teil)}
+.gestaltet .k-legende{gap:calc(var(--l)*.4);font-size:calc(var(--g)*.9)}
+.gestaltet .k-anteil{font:600 calc(var(--g)*.8)/1.3 var(--p-schrift-text);color:var(--p-leise)}
+.gestaltet .k-kennwert{gap:calc(var(--l)*.3);padding:calc(var(--l)*1.1) calc(var(--l)*1.2);border:1px solid var(--p-karte-rand);border-radius:var(--p-radius);background:var(--p-karte-grund);
+  box-shadow:var(--p-karte-schatten);color:var(--p-text)}
+.gestaltet .k-reihe>.k-kennwert{flex-basis:calc(var(--g)*9.5)}
+.gestaltet .k-kennwerttitel{font:500 calc(var(--g)*.86)/1.35 var(--p-schrift-text);color:var(--p-leise)}
+.gestaltet .k-kennwert .zahl{font:var(--p-gewicht-kopf) calc(var(--g)*1.9)/1.3 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf)}
+.gestaltet .k-trend{gap:.25em;padding:.1em .55em;border-radius:var(--p-radius-knopf);background:var(--p-mulde);font:600 calc(var(--g)*.78)/1.5 var(--p-schrift-text);color:var(--p-leise)}
+.gestaltet .k-trend.auf{background:color-mix(in oklab,var(--p-erfolg) 14%,var(--p-flaeche));color:color-mix(in oklab,var(--p-erfolg) 66%,var(--p-text))}
+.gestaltet .k-trend.ab{background:color-mix(in oklab,var(--p-fehler) 13%,var(--p-flaeche));color:color-mix(in oklab,var(--p-fehler) 70%,var(--p-text))}
+.gestaltet .k-kennwert .k-linienbild{height:calc(var(--g)*2.1);padding-top:calc(var(--l)*.4)}
+.gestaltet .k-landkarte{gap:calc(var(--l)*.7);color:var(--p-text)}
+.gestaltet .k-kartenbild{border:1px solid var(--p-linie);border-radius:var(--p-radius);background:color-mix(in oklab,var(--p-text) 8%,var(--p-flaeche))}
+.gestaltet .gr-wasser{fill:color-mix(in oklab,var(--p-akzent) 24%,var(--p-flaeche));stroke:none}
+.gestaltet .gr-park{fill:color-mix(in oklab,var(--p-akzent) 10%,var(--p-flaeche));stroke:none}
+.gestaltet .gr-block{fill:var(--p-flaeche);opacity:.5}
+.gestaltet .gr-strasse{stroke:var(--p-flaeche)}
+.gestaltet .k-ortsmarke{border:2px solid var(--p-flaeche);background:var(--p-text)}
+.gestaltet .k-nadel .k-ortsmarke{width:24px;height:24px;left:-12px;top:-29px;box-shadow:-2px 2px 5px rgba(0,0,0,.28)}
+.gestaltet .k-ortsmarke b{font:700 9.5px/1 var(--p-schrift-text);color:var(--p-flaeche)}
+.gestaltet .k-ortsmarke.an{background:var(--p-akzent)}
+.gestaltet .k-ortsmarke.an b{color:var(--p-akzent-text)}
+.gestaltet .k-orte{gap:calc(var(--l)*.4) var(--l)}
+.gestaltet .k-ort{gap:.5em;font-size:calc(var(--g)*.9)}
+.gestaltet .k-ort .k-ortsmarke{width:1.55em;height:1.55em;border:0}
+.gestaltet .k-logomarke{gap:.85em;color:var(--p-text)}
+.gestaltet .k-signet{width:calc(var(--g)*3.4);height:calc(var(--g)*3.4);border:0;border-radius:var(--p-radius);background:var(--p-akzent);color:var(--p-akzent-text);
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.12),0 8px 16px -8px color-mix(in oklab,var(--p-akzent) 75%,transparent)}
+.gestaltet .k-signet.form1{border-radius:50%}
+.gestaltet .k-signet.form2{border-radius:50% 50% 50% calc(var(--p-radius)*.6)}
+.gestaltet .k-signet b{font:var(--p-gewicht-kopf) calc(var(--g)*1.4)/1 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf)}
+.gestaltet .k-logoname{font:var(--p-gewicht-kopf) calc(var(--g)*1.6)/1.25 var(--p-schrift-kopf);letter-spacing:var(--p-sperrung-kopf)}
+.gestaltet .k-logomarke.klein .k-signet{width:calc(var(--g)*2.2);height:calc(var(--g)*2.2);border-radius:var(--p-radius-klein)}
+.gestaltet .k-logomarke.klein .k-signet.form1{border-radius:50%}
+.gestaltet .k-logomarke.klein .k-signet b{font-size:calc(var(--g)*.92)}
+.gestaltet .k-logomarke.klein .k-logoname{font-size:calc(var(--g)*1.12)}
+.gestaltet .k-foto{gap:calc(var(--l)*.45);color:var(--p-text)}
+.gestaltet .k-fotobild{border:0;border-radius:var(--p-radius-klein);background:linear-gradient(180deg,color-mix(in oklab,var(--p-akzent) 14%,var(--p-flaeche)),color-mix(in oklab,var(--p-akzent) 32%,var(--p-flaeche)))}
+.gestaltet .k-fotoszene *{stroke:none}
+.gestaltet .fo-fern{fill:color-mix(in oklab,var(--p-akzent) 46%,var(--p-flaeche))}
+.gestaltet .fo-nah{fill:color-mix(in oklab,var(--p-akzent) 78%,var(--p-text))}
+.gestaltet .fo-licht{fill:color-mix(in oklab,var(--p-akzent) 5%,var(--p-flaeche))}
+.gestaltet .fo-rand{fill:color-mix(in oklab,var(--p-akzent) 22%,var(--p-flaeche))}
+.gestaltet .fo-schatten{fill:color-mix(in oklab,var(--p-text) 22%,transparent)}
+.gestaltet .fo-strich{fill:none;stroke:color-mix(in oklab,var(--p-akzent) 78%,var(--p-text));stroke-width:1.6}
+.gestaltet .k-figur{gap:calc(var(--l)*.5);color:var(--p-text)}
+.gestaltet .k-figurflaeche{max-width:calc(var(--g)*23)}
+.gestaltet .k-figur.klein .k-figurflaeche{max-width:calc(var(--g)*11.5)}
+.gestaltet .k-szene .k-figurflaeche{max-width:none}
+.gestaltet .k-leerfigur{max-width:calc(var(--g)*14.5)}
+.gestaltet .fig-i{fill:var(--p-text)}
+.gestaltet .fig-a{fill:var(--p-akzent)}
+.gestaltet .k-grafik{--g-strich:var(--p-text);--g-leise:var(--p-leise);--g-flaeche:var(--p-flaeche);--g-mulde:var(--p-mulde);--g-ton:var(--p-ton);--g-akzent:var(--p-akzent);
+  gap:calc(var(--l)*.45);color:var(--p-text)}
+.gestaltet .k-grafikrahmen{border:0;border-radius:var(--p-radius-klein)}
+.gestaltet .k-grafikbild{stroke-width:1.6;font-family:var(--p-schrift-text)}
+
+/* Größere Ansichten */
+.gestaltet .k-kalender{gap:calc(var(--l)*.6);color:var(--p-text)}
+.gestaltet .k-blaettern{color:var(--p-leise)}
+.gestaltet .k-wochentage{font:600 calc(var(--g)*.72)/1.5 var(--p-schrift-text);letter-spacing:.05em;text-transform:uppercase;color:var(--p-leise)}
+.gestaltet .k-tage{background:var(--p-flaeche)}
+.gestaltet .k-tag{min-height:calc(var(--g)*4.6);padding:calc(var(--l)*.35)}
+.gestaltet .k-tag.leer{background:var(--p-mulde)}
+.gestaltet .k-tagzahl{min-width:1.9em;height:1.9em;border-radius:var(--p-radius-knopf);font:500 calc(var(--g)*.8)/1 var(--p-schrift-text);color:var(--p-leise)}
+.gestaltet .k-tag.belegt .k-tagzahl{color:var(--p-text)}
+.gestaltet .k-tag.heute .k-tagzahl{background:var(--p-akzent);color:var(--p-akzent-text);box-shadow:none}
+.gestaltet .k-wochentag{font:calc(var(--g)*.72)/1 var(--p-schrift-text);color:var(--p-leise)}
+.gestaltet .k-termin{padding:.15em .5em;border-radius:calc(var(--p-radius-klein)*.6);background:var(--p-ton);font:500 calc(var(--g)*.76)/1.45 var(--p-schrift-text);color:var(--p-akzent-schrift)}
+.gestaltet .k-termin.betont{background:var(--p-akzent);color:var(--p-akzent-text);box-shadow:none}
+.gestaltet .k-terminzeit{font-family:inherit}
+.gestaltet .k-kanban{gap:calc(var(--l)*.8);color:var(--p-text)}
+.gestaltet .k-tafelbahn{gap:calc(var(--l)*.7);padding:calc(var(--l)*.8) calc(var(--l)*.7) calc(var(--l)*.9);border-radius:var(--p-radius);background:var(--p-mulde)}
+.gestaltet .k-zettelstapel{gap:calc(var(--l)*.55)}
+.gestaltet .k-zettel{gap:calc(var(--l)*.6);padding:calc(var(--l)*.75) calc(var(--l)*.85);border:1px solid var(--p-karte-rand);border-radius:var(--p-radius-klein);background:var(--p-flaeche);
+  box-shadow:0 1px 2px rgba(0,0,0,.08);color:var(--p-text)}
+.gestaltet .k-zettel.markiert{border-color:var(--p-akzent);box-shadow:0 0 0 3px color-mix(in oklab,var(--p-akzent) 24%,transparent)}
+.gestaltet .k-zetteltitel{font-size:calc(var(--g)*.93);font-weight:560}
+.gestaltet .k-zettelfuss{color:var(--p-leise)}
+.gestaltet .k-avatar.klein{width:2.3em;height:2.3em;font-size:calc(var(--g)*.62)}
+.gestaltet .k-ereignis{grid-template-columns:calc(var(--g)*1.9) minmax(0,1fr);gap:calc(var(--l)*.9);padding-bottom:calc(var(--l)*1.2)}
+.gestaltet .k-ereignis:last-child{padding-bottom:0}
+.gestaltet .k-ereignis:not(:last-child)::before{left:calc(var(--g)*.95 - 1px);top:calc(var(--g)*1.9);border-left:2px solid var(--p-linie)}
+.gestaltet .k-ereignispunkt{width:calc(var(--g)*1.9);height:calc(var(--g)*1.9);border:0;background:var(--p-ton);color:var(--p-akzent-schrift)}
+.gestaltet .k-ereignispunkt:empty{width:calc(var(--g)*.8);height:calc(var(--g)*.8);margin:calc(var(--g)*.55);background:var(--p-linie-kraeftig)}
+.gestaltet .k-ereignispunkt .ic{width:1em;height:1em}
+.gestaltet .k-ereignis.betont .k-ereignispunkt{background:var(--p-akzent);color:var(--p-akzent-text)}
+.gestaltet .k-ereignistext{padding-top:calc(var(--g)*.2)}
+.gestaltet .k-editor{border:1px solid var(--p-feld-rand);border-radius:var(--p-radius);background:var(--p-feld-grund);box-shadow:var(--p-feld-schatten);color:var(--p-text)}
+.gestaltet .k-werkzeuge{gap:calc(var(--l)*.4) calc(var(--l)*.9);padding:calc(var(--l)*.5) calc(var(--l)*.8);border-bottom:1px solid var(--p-linie);background:var(--p-leiste);color:var(--p-leise)}
+.gestaltet .k-werkzeugtitel{font:600 calc(var(--g)*.9)/1.3 var(--p-schrift-text);color:var(--p-text)}
+.gestaltet .k-werkzeuggruppe .ic{padding:.38em;border-radius:calc(var(--p-radius-klein)*.7)}
+.gestaltet .k-werkzeuggruppe .ic.an{background:var(--p-ton);color:var(--p-akzent-schrift)}
+.gestaltet .k-werkzeuggruppe+.k-werkzeuggruppe{padding-left:calc(var(--l)*.9);border-left:1px solid var(--p-linie)}
+.gestaltet .k-blatt{gap:calc(var(--l)*.8);min-height:calc(var(--g)*8);padding:calc(var(--l)*1.4) calc(var(--l)*1.5) calc(var(--l)*1.7)}
+.gestaltet .k-abspieler{gap:calc(var(--l)*.8) var(--l);padding:calc(var(--l)*.9) var(--l);border:1px solid var(--p-karte-rand);border-radius:var(--p-radius);background:var(--p-karte-grund);
+  box-shadow:var(--p-karte-schatten);color:var(--p-text)}
+.gestaltet .k-cover{width:3.5em;height:3.5em;border-radius:var(--p-radius-klein);background:linear-gradient(135deg,var(--p-akzent),color-mix(in oklab,var(--p-akzent) 55%,var(--p-text)));color:var(--p-akzent-text)}
+.gestaltet .k-cover .ic{width:1.4em;height:1.4em}
+.gestaltet .k-tasten{gap:calc(var(--l)*.8);color:var(--p-text)}
+.gestaltet .k-tasten>.ic{width:1.05em;height:1.05em}
+.gestaltet .k-abspieltaste{width:2.7em;height:2.7em;border:0;background:var(--p-akzent);color:var(--p-akzent-text);box-shadow:0 8px 16px -8px color-mix(in oklab,var(--p-akzent) 80%,transparent)}
+.gestaltet .k-abspieltaste .ic{width:1em;height:1em}
+.gestaltet .k-abspieler.video{gap:0;padding:0}
+.gestaltet .k-buehne{background:linear-gradient(160deg,color-mix(in oklab,var(--p-akzent) 52%,#15171c),#15171c 80%)}
+.gestaltet .k-buehne>.k-abspieltaste{width:3.6em;height:3.6em;background:rgba(255,255,255,.94);color:#15171c;box-shadow:0 12px 30px -8px rgba(0,0,0,.6)}
+.gestaltet .k-videoleiste{padding:calc(var(--l)*1.6) var(--l) calc(var(--l)*.7);background:linear-gradient(to top,rgba(0,0,0,.6),transparent);color:#fff}
+.gestaltet .k-videoleiste .k-balken{background:rgba(255,255,255,.32)}
+.gestaltet .k-videoleiste .k-balken i{background:#fff}
+.gestaltet .k-videoleiste .k-meta{color:rgba(255,255,255,.88)}
+.gestaltet .k-abspieler.video .k-spur{padding:calc(var(--l)*.9) var(--l) var(--l);border-top:0}
+.gestaltet .k-preise{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--g)*12)),1fr));gap:var(--l)}
+.gestaltet .k-tarif{gap:var(--l);padding:calc(var(--l)*1.4);border:1px solid var(--p-karte-rand);border-radius:var(--p-radius);background:var(--p-karte-grund);box-shadow:var(--p-karte-schatten);color:var(--p-text)}
+.gestaltet .k-tarif.betont{border-color:var(--p-akzent);box-shadow:0 0 0 1px var(--p-akzent),0 20px 36px -22px color-mix(in oklab,var(--p-akzent) 75%,transparent)}
+.gestaltet .k-tarifkopf{gap:calc(var(--l)*.3)}
+.gestaltet .k-tarif .k-kennzahl .zahl{font-size:calc(var(--g)*1.9)}
+
+/* Schmal, im Fenster eines Handys: dieselben Regeln wie in skizze.css, mit dem Aussehen des Vorhabens. */
+@container fenster (max-width:540px){
+  .gestaltet .k-teilung:has(>.k-navigation:first-child){grid-template-columns:minmax(0,1fr)}
+  .gestaltet .k-navigation{gap:calc(var(--l)*.45);padding:calc(var(--l)*.7) calc(var(--l)*1.2)}
+  .gestaltet .k-navigation .k-ziel{padding:.3em .85em .3em .65em;border:0;border-radius:var(--p-radius-knopf);background:var(--p-mulde);font-size:calc(var(--g)*.88)}
+  .gestaltet .k-navigation .k-ziel.an{background:var(--p-ton)}
+  .gestaltet[data-flaechen=farbe] .k-navigation .k-ziel{background:var(--p-flaeche)}
+  .gestaltet .k-gruppe>.k-h4,.gestaltet .k-brotkruemel>.t:not(.eltern){display:none}
+  .gestaltet .k-brotkruemel .eltern{color:var(--p-akzent-schrift);font-weight:600}
+  .gestaltet .k-schrittfolge li.an{gap:.6em;font-size:calc(var(--g)*.9)}
+  .gestaltet .k-tage{background:none}
+  .gestaltet .k-tag{min-height:0;padding:calc(var(--l)*.7) 0}
+  .gestaltet .k-termin{padding:.45em .8em;font-size:calc(var(--g)*.9)}
+}
+
+/* Geräte: Die Leiste unten eines Handys steht am Desktop als Reihe von Zielen unter der Kopfzeile. */
+.gestaltet[data-geraet=desktop] .k-inhalt>.k-kopfzeile{order:-2}
+.gestaltet[data-geraet=desktop] .k-inhalt>.k-fussleiste{order:-1;justify-content:flex-start;gap:calc(var(--l)*.5);margin-top:0;padding:0 calc(var(--l)*1.5);border-top:0;border-bottom:1px solid var(--p-linie)}
+.gestaltet[data-geraet=desktop][data-entworfen=handy]>.k-fenster>.k-inhalt>.k-fussleiste{max-width:none;padding-inline:max(calc(var(--l)*1.5),calc(50% - var(--g)*19 + var(--l)*1.5))}
+.gestaltet[data-geraet=desktop] .k-fussleiste .k-ziel{flex:none;flex-direction:row;gap:.5em;padding:calc(var(--l)*.75) calc(var(--l)*.5);border-radius:0;font-size:calc(var(--g)*.93)}
+.gestaltet[data-geraet=desktop] .k-fussleiste .k-ziel .ic{width:1.15em;height:1.15em}
+.gestaltet[data-geraet=desktop] .k-fussleiste .k-ziel.an{box-shadow:inset 0 -2px 0 var(--p-akzent)}
+/* Handy: Kennwerte stehen zu zweit nebeneinander, Diagramme und Tarife untereinander; ein Dialog füllt die Breite. */
+.gestaltet[data-geraet=handy] .k-reihe>.k-kennwert{flex-basis:calc(50% - var(--l))}
+.gestaltet[data-geraet=handy] .k-reihe>:is(.k-diagramm,.k-regler){flex-basis:100%}
+.gestaltet[data-geraet=handy] .k-preise{grid-template-columns:minmax(0,1fr)}
+.gestaltet[data-geraet=handy] .k-dialogflaeche{padding:calc(var(--l)*1.6) calc(var(--l)*.9)}

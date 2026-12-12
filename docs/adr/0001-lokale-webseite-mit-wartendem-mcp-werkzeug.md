@@ -1,0 +1,3 @@
+# Lokale Webseite mit wartendem MCP-Werkzeug statt nativem Fragedialog
+
+grill-studio läuft als lokale Webseite, die ein MCP-Server ausliefert; Claude wartet in einem Werkzeug-Aufruf, bis die Antworten einer Runde aus dem Browser kommen. In der Desktop-App öffnet sich die Seite im Browser-Bereich neben dem Chat, im Terminal in einem Browser-Tab. Gegen Mod-Panel plus nativen Fragedialog (`AskUserQuestion`), weil dort nur Claudes eigene Bausteine und SVG verfügbar sind, die Vorschau unmöglich ist und sich die Schnittstelle zwischen Releases ändert. Startet der Server nicht, läuft das Grilling als Text weiter.

@@ -1,0 +1,37 @@
+{
+  "name": "grill-studio",
+  "version": "0.8.2",
+  "private": true,
+  "description": "Visuelles Grilling: Antworten anklicken, während ein Blueprint des Vorhabens entsteht.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/bauen.mjs",
+    "typecheck": "tsc",
+    "test": "npm run build && vitest run",
+    "schriften": "node scripts/schriften-kopieren.mjs",
+    "symbole": "node scripts/symbole-kopieren.mjs",
+    "illustrationen": "node scripts/illustrationen-kopieren.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/caveat": "^5.3.0",
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@fontsource-variable/nunito": "^5.3.0",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "lucide-static": "^1.81.0",
+    "playwright-core": "^1.65.1",
+    "react-open-doodles": "^1.0.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  },
+  "license": "MIT"
+}

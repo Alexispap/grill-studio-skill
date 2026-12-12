@@ -1,0 +1,242 @@
+/* Grundfläche nach Variante B des Prototyps („Handskizze“): warmes Zeichenpapier mit Punktraster,
+   Fragen in Fraunces, Oberfläche in Inter, Beschriftungen in JetBrains Mono, Bleistift in Caveat.
+   Die Produktskizze in der Mitte steht in skizze.css. */
+:root{
+  --papier:#f4efe4;--raster:rgba(90,70,40,.16);
+  --tusche:#1d1c22;--bleistift:#867f6f;--gewaehlt:#4b4535;--bestand:#c9c1af;--rotstift:#c4421a;--ocker:#b07a12;
+  --flaeche:#fbf8f1;--flaeche2:#f0eadd;--linie:rgba(40,30,10,.13);--text:#211f1a;--leise:#7a7365;
+  --wahl-grund:#1d1c22;--wahl-text:#fbf8f1;--schatten:40,30,10;
+  --f-ui:'Inter',system-ui,sans-serif;--f-mono:'JetBrains Mono',ui-monospace,monospace;
+  --f-frage:'Fraunces',Georgia,serif;
+  color-scheme:light dark;
+}
+/* Dark Mode folgt der Systemeinstellung: die Formen bleiben, die Farben kommen aus Variante C des Prototyps
+   („Cyanotypie“): tiefes Tintenblau als Papier, helle Tinte, Bleistift in gedecktem Blaugrau. Rotstift und Ocker
+   sind aufgehellt, damit sie auf dem dunklen Grund lesbar bleiben und sich voneinander abheben. Die Farben der
+   Produktskizze je Darstellung stehen in skizze.css. */
+@media (prefers-color-scheme:dark){
+  :root{
+    --papier:#0e2a5a;--raster:rgba(190,215,255,.11);
+    --tusche:#f6f8ff;--bleistift:#93a7ce;--gewaehlt:#cdd9f2;--bestand:#4f699d;--rotstift:#ff8f6b;--ocker:#f0c350;
+    --flaeche:#0a2149;--flaeche2:#153568;--linie:rgba(200,220,255,.15);--text:#eef3ff;--leise:#a7b6d7;
+    --wahl-grund:#f6f8ff;--wahl-text:#0e2a5a;--schatten:0,5,22;
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--f-ui);color:var(--text);background:var(--flaeche);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+
+/* Kopf: Marke, Vorhaben, die Blätter der Produktskizze als Tabs */
+.kopf{display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid var(--linie);min-width:0;min-height:52px}
+.marke{display:flex;align-items:center;gap:8px;font:500 14px var(--f-mono);white-space:nowrap}
+.vorhaben{color:var(--leise);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blaetter{display:flex;gap:2px;align-self:stretch}
+.blaetter button{appearance:none;position:relative;background:none;border:none;padding:0 10px;font-size:13px;color:var(--leise);cursor:pointer}
+.blaetter button:hover{color:var(--text)}
+.blaetter button[aria-selected=true]{color:var(--text);box-shadow:inset 0 -2px 0 var(--tusche)}
+.blaetter button:focus-visible{outline:2px solid var(--tusche);outline-offset:-2px}
+.blaetter button[data-vorschau]::after{content:'';position:absolute;top:14px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--rotstift)}
+@media (max-width:640px){
+  .kopf{flex-wrap:wrap;gap:2px 10px;padding:7px 12px}
+  .kopf:has(.blaetter:not(:empty)){padding-bottom:0}
+  .vorhaben{flex:1;min-width:0}
+  .blaetter{order:1;flex-basis:100%}
+  .blaetter:empty{display:none}
+  .blaetter button{flex:1;padding:9px 4px}
+}
+
+/* Bühne: Papier mit Gliederung links und Produktskizze, rechts die ausziehbare Seitenleiste.
+   Leere Bereiche nehmen keinen Platz ein, bis ihre Tickets sie füllen. */
+.buehne{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0}
+.papier{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:0;min-width:0;overflow:hidden;
+  background-color:var(--papier);background-image:radial-gradient(var(--raster) 1.1px,transparent 1.4px);background-size:18px 18px}
+.gliederung{grid-column:1;width:230px;border-right:1px solid var(--linie);padding:16px 12px;overflow:auto;
+  background:color-mix(in srgb,var(--flaeche) 70%,transparent)}
+
+/* Die Produktskizze selbst (Storyboard, Zeitleiste, Bausteine, Leitlinien, Legende) steht in skizze.css. */
+/* Verknüpfung: Ein Klick auf eine Entscheidung oder eines ihrer Teile springt zur Fragekarte, öffnet Entschiedenes wieder
+   oder sagt, worauf ein Teil wartet. */
+[data-anklickbar]{cursor:pointer}
+.gliederung:empty{display:none}
+
+/* Seitenleiste: klappt in der Breite auf und zu; eingeklappt ist sie unsichtbar und nicht erreichbar. */
+.umschalter{margin-left:auto;appearance:none;background:none;border:1px solid var(--linie);border-radius:8px;
+  padding:6px 10px;font-size:13px;color:var(--leise);cursor:pointer;white-space:nowrap}
+.umschalter:hover,.umschalter[aria-expanded=true]{color:var(--text)}
+.umschalter[aria-expanded=true]{background:var(--papier)}
+.umschalter:focus-visible{outline:2px solid var(--tusche);outline-offset:2px}
+.seitenleiste{width:0;min-height:0;overflow:hidden;visibility:hidden;border-left:1px solid var(--linie);background:var(--flaeche);
+  transition:width .25s ease,visibility 0s .25s}
+.seitenleiste.offen{width:330px;visibility:visible;transition:width .25s ease}
+.leiste-innen{width:330px;height:100%;display:flex;flex-direction:column}
+.leiste-tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--linie)}
+.leiste-tabs button{appearance:none;background:none;border:none;padding:13px 8px 11px;font-size:13px;color:var(--leise);cursor:pointer}
+.leiste-tabs button:hover{color:var(--text)}
+.leiste-tabs button[aria-selected=true]{color:var(--text);box-shadow:inset 0 -2px 0 var(--tusche)}
+.leiste-tabs button:focus-visible{outline:2px solid var(--tusche);outline-offset:-2px}
+.leiste-tabs .anzahl{font:11px var(--f-mono);opacity:.7}
+.leiste-inhalt{flex:1;overflow:auto;padding:14px 18px 24px}
+.leiste-titel{font:500 17px var(--f-frage);margin:2px 0}
+.leiste-idee{font-size:13px;color:var(--leise);margin:0 0 6px;line-height:1.45}
+.leer{font-size:13px;color:var(--leise);margin:0}
+
+/* Steckbrief: Zeilen in Bleistift (Handschrift, gestrichelt): Entwurf und eine noch nicht eingezeichnete eigene
+   Antwort; gewählt kräftiger, entschieden in Tusche (Druckschrift wie im Prototyp), Offene Fragen in Ocker.
+   Vorschau in Rotstift; was mit ihr wegfällt, verblasst durchgestrichen. */
+.abschnitt h3{font:11px var(--f-mono);color:var(--leise);margin:16px 0 7px;font-weight:400;letter-spacing:.02em}
+.abschnitt ul{list-style:none;margin:0;padding:0}
+.abschnitt li{margin:0 0 6px;padding:1px 0 1px 10px;border-left:2px dashed var(--bleistift);color:var(--bleistift);
+  font:18.5px/1.15 'Caveat',cursive;overflow-wrap:anywhere}
+.abschnitt li[data-darstellung=gewaehlt]{color:var(--gewaehlt);border-left-color:var(--gewaehlt)}
+.abschnitt li[data-darstellung=entschieden]{color:var(--text);border-left:2px solid var(--tusche);font:13.5px/1.45 var(--f-ui)}
+.abschnitt li[data-darstellung=offene-frage]{color:var(--ocker);border-left-color:var(--ocker)}
+.abschnitt li[data-darstellung=zu-pruefen]{color:var(--ocker);border-left:2px dotted var(--ocker)}
+.abschnitt li[data-darstellung=vorschau]{color:var(--rotstift);border-left-color:var(--rotstift)}
+.abschnitt li[data-darstellung=faellt-weg]{opacity:.3;text-decoration:line-through}
+.abschnitt li[data-hervorgehoben]{background:var(--flaeche2)}
+
+/* Begriffe und ADRs */
+.begriffe{margin:0}
+.begriffe div{margin:0 0 14px}
+.begriffe dt{font-weight:500;font-size:14px}
+.begriffe dd{margin:0;font-size:13px;color:var(--leise);line-height:1.45}
+.adrs{list-style:none;margin:0;padding:0}
+.adrs li{display:flex;gap:10px;font-size:13.5px;margin:0 0 10px;line-height:1.4}
+.adrs code{font:12px var(--f-mono);color:var(--leise);padding-top:1px}
+
+/* Schmal legt sich die Seitenleiste über die Skizze, statt ihr die Breite zu nehmen. */
+@media (max-width:1000px){
+  .buehne{position:relative}
+  .seitenleiste{position:absolute;top:0;right:0;bottom:0;z-index:5;max-width:100%}
+  .seitenleiste.offen{box-shadow:-10px 0 30px rgba(var(--schatten),.12)}
+  .leiste-innen{max-width:100vw}
+}
+
+/* Gliederung (Variante B): je Entscheidung eine Zeile, eingerückt nach Tiefe, Zustand als Symbol. Offen, zurückgestellt
+   und Offene Frage in Handschrift; entschieden und an der Frontier in Druckschrift; die aktuelle Frage mit Rotstift-Kante. */
+.gliederung-kopf{display:flex;justify-content:space-between;font:11px var(--f-mono);color:var(--leise);padding:0 8px}
+.gliederung ol{list-style:none;margin:8px 0 0;padding:0}
+.gliederung li{border-radius:7px;color:var(--leise)}
+.gliederung li>*{display:flex;align-items:center;gap:9px;width:100%;padding:5px 8px 5px calc(8px + var(--tiefe,0) * 16px);
+  font-size:13.5px;text-align:left;border-radius:7px}
+.gliederung button{appearance:none;background:none;border:none;color:inherit;cursor:pointer}
+.gliederung button:focus-visible{outline:2px solid var(--tusche);outline-offset:-2px}
+.gliederung li:hover,.gliederung li[data-hervorgehoben]{background:var(--flaeche2)}
+.gliederung li[aria-current=true]{background:var(--flaeche2);box-shadow:inset 2px 0 0 var(--rotstift)}
+.gliederung li[data-zustand=entschieden],.gliederung li[data-zustand=anDerFrontier]{color:var(--text)}
+.gliederung li[data-zustand=anDerFrontier]{font-weight:500}
+.gliederung li[data-zustand=offeneFrage],.gliederung li[data-zustand=zuPruefen]{color:var(--ocker)}
+.gliederung li:is([data-zustand=offen],[data-zustand=zurueckgestellt],[data-zustand=offeneFrage]) .kurz{font:18px/1 'Caveat',cursive}
+.symbol{width:10px;height:10px;border-radius:50%;flex:none;border:1.5px dashed var(--bleistift)}
+[data-zustand=entschieden] .symbol{background:var(--tusche);border:1.5px solid var(--tusche)}
+[data-zustand=anDerFrontier] .symbol{border:2px solid var(--tusche)}
+[data-zustand=zurueckgestellt] .symbol{border-style:solid;background:linear-gradient(90deg,var(--bleistift) 50%,transparent 50%)}
+[data-zustand=offeneFrage] .symbol{border-color:var(--ocker)}
+[data-zustand=zuPruefen] .symbol{border:2px solid var(--ocker)}
+
+/* Tooltip über Teilen der Skizze und Einträgen der Gliederung */
+.tooltip{position:fixed;z-index:60;pointer-events:none;max-width:260px;padding:6px 9px;border-radius:7px;
+  background:var(--text);color:var(--flaeche);font-size:12px;line-height:1.35}
+.tooltip[hidden]{display:none}
+.tooltip b{display:block;font-weight:500}
+.tooltip span{opacity:.7}
+
+/* Schmal, etwa im Browser-Bereich neben dem Chat, schrumpft die Gliederung zur Punktleiste, damit die Produktskizze das
+   größte Element bleibt: je Entscheidung nur ihr Symbol, darüber der Zähler. Den Namen nennt der Tooltip; für
+   Bildschirmleser bleibt er im Eintrag. Hervorhebung, Klick und Zustände gelten wie in der breiten Gliederung. */
+@media (max-width:900px){
+  .gliederung{width:auto;padding:14px 6px}
+  .gliederung-kopf{justify-content:center;padding:0}
+  .gliederung-kopf span:first-child,.gliederung .kurz{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;
+    clip-path:inset(50%);white-space:nowrap}
+  .gliederung ol{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .gliederung li>*{justify-content:center;width:28px;height:26px;padding:0}
+  .gliederung li[aria-current=true]{box-shadow:none}
+  .gliederung li[aria-current=true] .symbol{box-shadow:0 0 0 3px color-mix(in srgb,var(--rotstift) 35%,transparent)}
+}
+
+/* Kurze Meldung über dem Dock, etwa worauf ein Teil im Entwurf wartet */
+.meldung{position:fixed;left:50%;bottom:180px;z-index:60;max-width:calc(100vw - 32px);transform:translate(-50%,6px);
+  padding:8px 14px;border-radius:9px;background:var(--text);color:var(--flaeche);font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.meldung[data-sichtbar]{opacity:1;transform:translate(-50%,0)}
+
+/* Dock mit der einen Fragekarte */
+.dock{border-top:1px solid var(--linie);padding:14px 22px 16px;max-height:60vh;max-height:60dvh;overflow:auto;overflow-wrap:anywhere}
+/* In blueprint.html gibt es nichts zu beantworten: kein Dock. */
+.dock:empty{display:none}
+.karte{max-width:1000px;margin:0 auto}
+.karte-kopf{display:flex;align-items:center;gap:10px;margin-bottom:6px;min-height:22px}
+.rundennr{font:11px var(--f-mono);color:var(--leise)}
+.frage{font:400 23px/1.3 var(--f-frage);margin:0 0 12px;letter-spacing:-.005em}
+.marke-zustand{font:11px var(--f-mono);padding:2px 7px;border-radius:5px;background:var(--papier);color:var(--leise)}
+.marke-zustand.zu-pruefen{color:var(--ocker)}
+.mehr-knopf{margin-left:auto;appearance:none;background:none;border:none;color:var(--leise);font-size:13px;cursor:pointer;padding:2px 0}
+.mehr-knopf:hover{color:var(--text)}
+.mehr{font-size:13.5px;color:var(--leise);margin:-4px 0 12px;max-width:72ch;line-height:1.5}
+
+.optionen{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.option{appearance:none;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  min-height:78px;padding:12px 14px 14px;border:1px solid var(--linie);border-radius:12px;
+  background:var(--flaeche);color:var(--text);text-align:left;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .08s}
+.option:hover{border-color:var(--rotstift)}
+.option:active{transform:scale(.985)}
+.option:focus-visible{outline:2px solid var(--tusche);outline-offset:2px}
+.option .ziffer{font:400 22px/1 var(--f-frage);color:var(--leise)}
+.option .name{font-size:15px;font-weight:500;max-width:100%}
+.option .empfehlung{position:absolute;top:13px;right:13px;font:11px var(--f-mono);color:var(--tusche)}
+.option.empfohlen{border-color:color-mix(in srgb,var(--tusche) 50%,transparent)}
+/* Bei Zu prüfen ist die alte Antwort vormarkiert („Bisher“). */
+.option.vormarkiert{border-color:var(--ocker)}
+.option.vormarkiert .empfehlung{color:var(--ocker)}
+.option[aria-pressed=true]{background:var(--wahl-grund);color:var(--wahl-text);border-color:var(--wahl-grund)}
+.option[aria-pressed=true] .ziffer,.option[aria-pressed=true] .empfehlung{color:inherit;opacity:.75}
+
+.karte-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;min-height:26px}
+.hinweis{font-size:13px;font-weight:500}
+.zusatz{appearance:none;background:none;border:none;color:var(--leise);font-size:13px;cursor:pointer;padding:4px 0}
+.zusatz:hover,.zusatz[aria-pressed=true]{color:var(--text)}
+.zusatz[aria-pressed=true]{font-weight:500}
+.mehr-knopf:focus-visible,.zusatz:focus-visible,.punkt:focus-visible{outline:2px solid var(--tusche);outline-offset:2px}
+.eigene-text{min-width:0;max-width:40ch;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eigene{display:flex;flex:1;gap:10px;align-items:center;min-width:0}
+.eigene input{flex:1;width:0;max-width:440px;height:34px;padding:0 11px;border:1px solid var(--linie);border-radius:8px;
+  background:var(--papier);color:var(--text);font:inherit;font-size:14px;outline:none}
+.eigene input:focus{border-color:var(--tusche)}
+.punkte{margin-left:auto;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.punkt{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--bleistift);background:none;padding:0;cursor:pointer}
+.punkt.beantwortet{background:var(--tusche);border-color:var(--tusche)}
+.punkt.zurueckgestellt{background:linear-gradient(90deg,var(--bleistift) 50%,transparent 50%)}
+.punkt[aria-current=step]{box-shadow:0 0 0 3px color-mix(in srgb,var(--rotstift) 35%,transparent)}
+
+/* Abschluss: alles entschieden, ein einziger Knopf; danach, wo der Blueprint liegt */
+.abschluss{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1000px;margin:0 auto;min-height:118px}
+.abschluss h2{font:500 21px var(--f-frage);margin:0 0 4px}
+.abschluss p{margin:0;color:var(--leise);font-size:13.5px}
+.abschluss .hinweis{color:var(--text);margin-top:6px}
+.abschluss code{font:13px var(--f-mono);color:var(--leise);overflow-wrap:anywhere}
+.passt-so{appearance:none;flex:none;border:none;border-radius:10px;padding:12px 24px;background:var(--wahl-grund);color:var(--wahl-text);
+  font-size:15px;font-weight:500;cursor:pointer}
+.passt-so:disabled{opacity:.6;cursor:default}
+.passt-so:focus-visible{outline:2px solid var(--tusche);outline-offset:2px}
+
+@media (max-width:560px){
+  .dock{padding:10px 12px 12px}
+  .frage{font-size:20px;margin-bottom:9px}
+  .karte-kopf{flex-wrap:wrap;gap:5px 8px}
+  .option{min-height:0;padding:9px 11px 11px;gap:3px}
+  .option .ziffer{font-size:18px}
+  .option .empfehlung{top:9px;right:10px}
+  .eigene{flex:1 0 100%;flex-wrap:wrap;gap:5px 14px}
+  .eigene input{flex-basis:100%;max-width:none;font-size:16px}
+  .abschluss{flex-wrap:wrap;gap:10px}
+}
+
+/* Während Claude die nächste Runde vorbereitet */
+.denkt{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--leise);min-height:118px;font-size:14px}
+.denkt svg path{stroke:var(--bleistift);fill:none;stroke-width:1.6;stroke-dasharray:60;stroke-dashoffset:60;animation:kritzeln 1.2s ease-in-out infinite}
+@keyframes kritzeln{50%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}
+@media (prefers-reduced-motion:reduce){.denkt svg path{animation:none;stroke-dashoffset:0}}

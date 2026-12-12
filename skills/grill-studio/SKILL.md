@@ -1,0 +1,155 @@
+---
+name: grill-studio
+description: Plane ein Produkt mit Grill Studio in Fragerunden. Zeige die Folgen jeder Antwort im interaktiven Entwurf oder, ohne Studio-Server, im Chat. Nur auf ausdrücklichen Wunsch nach Grill Studio verwenden.
+license: MIT
+argument-hint: <Idee>
+disable-model-invocation: true
+---
+
+Lies zuerst die mitgelieferten Referenzen [grilling](references/grilling.md) und [domain-modeling](references/domain-modeling.md) von Matt Pocock. Die [Lizenz](references/LICENSE-mattpocock-skills.txt) gehört dazu. Die Dateien sind relativ zum Ordner dieses Skills. Es ist keine weitere Skill-Installation erforderlich.
+
+Nutze ihre Methode. Die hier beschriebenen Fragekarten ersetzen das Textformat. Die Frontier umfasst nur Fragen, deren Voraussetzungen bereits geklärt sind. Ermittle überprüfbare Fakten selbst. Wenn keine Unteragenten verfügbar sind, arbeite direkt mit den zugänglichen Quellen. Frage nur nach Entscheidungen. Arbeite immer nur an dem aktuellen Vorhaben und starte keine Umsetzung ohne Auftrag.
+
+Sprich die Sprache der Person. Formuliere Fragen, Optionen und sichtbare Beispieltexte in dieser Sprache. Die Feldnamen und festen Werte für die Werkzeuge bleiben unverändert.
+
+**Ohne die Werkzeuge `studio_open` und `studio_round`** folgst du direkt der Referenz `grilling.md` im Chat. Erkläre kurz, dass die interaktive Ansicht das Plugin braucht. Zeige zu jeder Option an einem konkreten Beispiel, wie sich das Vorhaben dadurch ändert. Nimm freie Antworten auf, frage nur nach tatsächlich offenen Entscheidungen und bestätige am Ende den gemeinsam vereinbarten Ablauf. Behaupte in diesem Modus keinen Datei-Export. Die folgenden Anweisungen zur Oberfläche gelten nur mit beiden Werkzeugen.
+
+Verwende ein einziges Glossar. Beachte die Konvention des Projekts, nutze ein vorhandenes CONTEXT.md weiter oder sonst GLOSSARY.md. Die Formatbeispiele liegen in references/CONTEXT-FORMAT.md und references/ADR-FORMAT.md. Lege neue Dokumente nur für tatsächlich geklärte Begriffe oder getroffene Entscheidungen an.
+
+## Ablauf
+
+1. **Vorhaben finden**: Jeder Ordner unter `docs/blueprints/` ist ein Vorhaben, das schon begonnen wurde; sein Name steht in `blueprint.json` unter `vorhaben`. Meint die Idee eines davon, nimm genau diesen Namen. Sonst leite einen neuen ab, zwei bis drei Wörter.
+2. **Studio öffnen**: `studio_open` mit `vorhaben` und `idee` (die Idee in den Worten der Nutzer:in). Gib die URL als eine Zeile im Chat aus.
+   - **Desktop-App**, erkennbar am Werkzeug `preview_start` des Browser-Bereichs (`mcp__Claude_Browser__preview_start`, geladen oder nur dem Namen nach bekannt): setz `standardbrowser: false` und öffne die URL danach mit `preview_start` (`url`) im Browser-Bereich neben dem Chat.
+   - **Terminal**: `studio_open` öffnet die Seite selbst im Standardbrowser.
+   - Bei `fortgesetzt: true` liegt in `stand` der gespeicherte Stand: `vorhaben`, `idee` und `runden`, jede mit den Rundendaten (`daten`) und dem Rundenergebnis (`ergebnis`). Baue daraus den Entscheidungsbaum mit allen bisherigen Antworten wieder auf und mach mit der nächsten Runde weiter (Nummer der letzten plus eins). Eine Zeile im Chat, etwa `Fortgesetzt – Runde 3`. Endet `stand` mit `art: "passtSo"`, ist das Vorhaben abgeschlossen. Nenne die `dateien` in einer Zeile. Für einen ausdrücklich gewünschten neuen Export stelle den letzten Entwurf erneut als Abschluss-Runde. Bei Änderungswünschen stelle die betroffenen Entscheidungen in einer neuen Runde.
+3. **Runde stellen**: Jede Runde, die `grilling` vorsieht, geht als Rundendaten an `studio_round` statt in seinem Textformat in den Chat. Pro Runde schreibst du genau eine Zeile in den Chat, vor dem Aufruf, etwa `Runde 2 – 4 Fragen im Studio`. Der Aufruf wartet, bis die Runde auf der Seite abgeschickt ist, und liefert das Rundenergebnis (siehe unten). Wandert er nach etwa 2 Minuten in den Hintergrund, beende deinen Zug mit diesem Aufruf: Das Rundenergebnis kommt als Benachrichtigung, und mit ihr geht es weiter.
+4. **Antworten verarbeiten** nach `grilling` und `domain-modeling`: Begriffe und ADRs festhalten (und in der nächsten Runde unter `neu` melden), Frontier neu berechnen, nächste Runde stellen.
+5. **Abschluss**: Ist die Frontier leer, keine zurückgestellte Entscheidung mehr offen und nichts mehr Zu prüfen, stell eine Abschluss-Runde: `studio_round` mit `abschluss: true`, leeren `entscheidungen` und dem fertigen `entwurf` (alle Antworten eingezeichnet, auch eigene). Eine Zeile im Chat, etwa `Abschluss – Passt so? im Studio`. Die Seite zeigt den Blueprint in Tusche und einen einzigen Knopf „Passt so“. Verwende im Entwurf nur Angaben, die in die Schlussansicht gehören. Die sichtbare Ausgangsidee, Skizze, Begriffe, Entscheidungstitel und offenen Fragen können im Export enthalten sein. Übernimm keine vertraulichen Details aus einer Begründung, die für das Ergebnis entbehrlich sind.
+   - `art: "passtSo"`: Das Studio hat `blueprint.html` und `steckbrief.md` geschrieben; `dateien` nennt sie. Gib sie in einer Zeile aus, damit endet das Grilling. Starte keinen Folge-Skill (etwa `/to-spec`) von dir aus: Wann es weitergeht, entscheidet die Nutzer:in.
+   - `wiedergeoeffnet`: Statt „Passt so“ hat die Nutzer:in eine Entscheidung wieder geöffnet. Verarbeite das Rundenergebnis wie in Schritt 4 (siehe „Rundenergebnis“) und mach weiter, bis die Frontier wieder leer ist.
+
+Nach jeder Runde schreibt das Studio den Stand nach `docs/blueprints/<vorhaben>/blueprint.json`. Das ist Arbeitsstand zum Fortsetzen, kein Ergebnis: nicht von Hand ändern und nicht als fertigen Blueprint ausgeben. Steckbrief und `blueprint.html` schreibst du nicht selbst; sie entstehen erst nach „Passt so“. Enthält ein Rundenergebnis `speicherfehler`, sag das in einer Zeile und mach weiter; die Antworten sind trotzdem da.
+
+## Fragekarten
+
+Jede Frage der Frontier wird eine Entscheidung der Rundendaten:
+
+- `id` bleibt über alle Runden gleich (`d1`, `d2`, …); `voraussetzungen` nennt die IDs der Entscheidungen, von denen sie abhängt.
+- `frage` ist nur die Frage. `optionen` sind 2–4 Antworten, jede nur mit ihrem Namen; `empfehlung` ist der `key` einer davon. Hat eine Frage keine natürlichen Optionen, mach aus den naheliegenden Antworten 2–4 Optionen.
+- Hintergrund und Begründung der Empfehlung stehen in `mehr`; Frage und Optionsnamen bleiben frei von Erklärungen.
+- `blatt` ist `screens`, `architektur` oder `gestaltung`: die Sicht auf das Vorhaben, die die Entscheidung betrifft. Auf `gestaltung` zeigt die Seite die Optionen als Bildkacheln (siehe „Gestaltung“).
+- `vormarkiert` nur bei Zu prüfen: der `key` der alten Antwort (siehe „Rundenergebnis“).
+
+## Entscheidungsbaum
+
+Jede Runde trägt in `baum` den ganzen Entscheidungsbaum; die Seite zeigt ihn links als Gliederung mit dem Zustand jeder Entscheidung.
+
+- Darin stehen alle Entscheidungen, die du bisher kennst: entschiedene, die der Runde und die noch kommenden, je mit `id`, `kurz`, `voraussetzungen` und `aktiv`.
+- Jede Entscheidung der Runde steht dort mit `aktiv: true`; `voraussetzungen` nennt nur IDs aus dem Baum.
+- Macht eine Antwort eine Entscheidung gegenstandslos (ihre Option nennt sie in `aenderung.gegenstandslos`), bleibt sie in den folgenden Runden mit `aktiv: false` im Baum. Die Seite blendet sie samt ihren Teilen in Skizze und Steckbrief aus. Gilt sie wieder, setz `aktiv: true`.
+- Beim Fortsetzen liegt der letzte Baum in `stand.runden`; führ ihn mit denselben IDs weiter.
+
+## Entwurf
+
+Jede Runde trägt in `entwurf` die ganze Produktskizze als Bäume aus Bausteinen: nie als fertiges SVG und ohne Positionen oder Maße. Nur der Baustein `grafik` nimmt eine eigene kleine Zeichnung auf, in festem Rahmen und nur, wenn kein fester Baustein passt. Die Seite ordnet an, bricht Texte um und zieht von jedem Teil eine Linie zu seiner Entscheidung am Rand. Lies vor dem ersten Entwurf `bausteine.md` im Ordner dieses Skills: Dort stehen alle Bausteintypen mit ihren Feldern und zwei Beispiele.
+
+- Aufgelöst: Entschiedenes so, wie geantwortet wurde (eine gewählte Option so, wie ihre `aenderung` sie gezeigt hat); alles Offene so, als fiele die Wahl auf die Empfehlung. Zu prüfen zählt als entschieden, wieder Geöffnetes als offen. Eine eigene Antwort zeichnest du ein, wie du sie verstanden hast. Beim Fortsetzen liegt der letzte Entwurf in `stand.runden`; führ ihn mit denselben IDs weiter.
+- `blaetter`: nur die, die zum Vorhaben passen. Das `blatt` jeder Fragekarte muss dabei sein. `gestaltung` gibt es nur zusammen mit `screens`.
+- Blatt `screens` ist ein Storyboard: die Nutzerreise als `schritt`e in der Reihenfolge, in der eine Person sie erlebt, vom ersten Kontakt bis zum Ergebnis. Jeder Schritt hat einen `titel` (was die Person tut), genau einen Satz `text` und das Fenster, das sie dabei sieht. Lieber acht Schritte mit je einem Fenster als drei überladene.
+- Blatt `architektur` ist eine Zeitleiste: der Weg der Daten als `stufe`n von der Eingabe bis zum Ergebnis, je mit `zeit`, den beteiligten `knoten` und einem `beispiel`, wie die Daten dort aussehen. Eine `region` fasst Stufen zusammen, die hinter derselben Grenze liegen.
+
+So wird die Skizze präzise:
+
+- **Echte Oberflächenteile statt Platzhalter.** Zeichne, was auf dem Bildschirm steht: Kopfzeile, Felder mit Beschriftung und Wert, Buttons mit ihrem Wortlaut, Listen mit Einträgen, Chatnachrichten. Kein Kasten, der nur „Inhalt“ oder „Liste“ heißt.
+- **Das Fenster passt zum Produkt.** Eine Web-App steht im `browser` mit ihrer Adresse, ein Bot im Fenster der Meeting-App (`meeting`), eine App auf dem `handy`, ein Kommandozeilen-Werkzeug im `terminal`. Spielt ein Schritt in einem fremden Programm, zeichne dessen Fenster als Bestand.
+- **Echte Beispielinhalte.** Ein durchgehendes, glaubwürdiges Beispiel mit Namen, Zahlen und Texten, dasselbe in allen Schritten und in der Architektur. Kein „Lorem ipsum“, kein „Titel 1“.
+- **Jedes Teil mit seiner Entscheidung.** Setz `entscheidung` an das kleinste Teil, das die Entscheidung geformt hat: den Button, die Zeile, den Satzteil. Das Fenster trägt die Entscheidung, der es seine Existenz verdankt. Was aus mehreren Entscheidungen folgt, zerlegst du in mehrere Teile. Am Rand steht je Teil die Kennung und das `kurz` seiner Entscheidung; `kurz` muss dort für sich lesbar sein. Mit `baum` nimmt das Studio nur Entscheidungen an, die darin stehen.
+- **Bestand.** Was es im Code schon gibt, schlägst du nach und markierst es mit `bestand: true` statt mit einer Entscheidung.
+- **Kennungen.** Jedes Teil mit Entscheidung und jedes, das eine Option ändert, bekommt eine `id`, die über alle Runden gleich bleibt.
+
+Lehnt das Studio einen Entwurf ab, nennt die Meldung den Baustein und den Grund. Korrigiere genau das und stell die Runde erneut.
+
+Trägt ein gespeicherter Entwurf beim Fortsetzen noch Bausteine mit `geometrie` (ältere Fassung), bau die Skizze in der Baumform neu auf. Die Seite zeigt bis dahin einen Hinweis statt der alten Skizze.
+
+## Gestaltung
+
+Hat das Vorhaben eine Oberfläche (Blatt `screens`), grillst du auch sein Aussehen: als gewöhnliche Entscheidungen mit `blatt: "gestaltung"`. Ein Vorhaben ohne Blatt `screens` hat keine Gestaltung. Das Blatt `gestaltung` zeigt ein Fenster des Blatts `screens` gestaltet, mit echten Farben, Schriften, Rundungen und Abständen, daneben das Stilblatt. Du stylst nichts frei: Du nennst sieben Gestaltungswerte aus einem festen Vokabular, die Seite rechnet daraus alles Weitere.
+
+Wann:
+
+- Sobald der Aufbau der Screens im Groben steht, nimmst du `gestaltung` in `blaetter` auf und stellst die **Stimmung**, allein oder mit anderen Fragen der Frontier. Sie kommt vor allen anderen Entscheidungen zur Gestaltung; die übrigen nennen sie in `voraussetzungen`.
+- Jede Option der Stimmung ist eine ganze Richtung: Sie setzt in `aenderung.gestaltung` alle übrigen Werte, die zu ihr passen. Die stehen danach als Entwurf in Bleistift.
+- In der Runde danach stellst du die übrigen Werte, je eine Entscheidung: Farbe, Hell/Dunkel, Schrift, Kanten, Flächen, Dichte. Die Empfehlung ist jeweils der Wert, den die gewählte Stimmung gesetzt hat. Dazu den **Ton** der Texte.
+- Der Ton hat keinen Gestaltungswert: Seine Optionen texten Bausteine über `geaendert` um (Knöpfe, Hinweise, Überschriften) und tragen eine Steckbrief-Zeile.
+
+`entwurf.gestaltung` trägt jede Runde alle sieben Werte, aufgelöst wie Bausteine und Steckbrief (Antworten, sonst Empfehlungen), je als `{ "wert": …, "entscheidung": "g2" }`. `entscheidung` ist die ID der Entscheidung, die den Wert formt: Er steht in Bleistift, bis sie gefallen ist, danach in Tusche; ohne steht er fest. Dazu optional `fenster`: die `id` des Fensters vom Blatt `screens`, das gestaltet gezeigt wird, am besten die Hauptansicht; ohne das erste.
+
+Das Vokabular:
+
+- `stimmung`: freier Kurzname, etwa „Ruhig“, „Warm“, „Mutig“, „Edel“; nur Anzeige.
+- `farbe`: `{ "name": "Tanne", "wert": "#1f6b52" }`. Die eine Farbe für Knöpfe, Auswahl und Hervorhebungen, `wert` als `#rrggbb`. Schlag Farben vor, die zum Vorhaben passen; Töne für Grund und Flächen mischt die Seite.
+- `modus`: `hell`, `dunkel`.
+- `schrift`: `sachlich`, `editorial`, `technisch`, `freundlich`.
+- `kanten`: `eckig`, `sanft`, `rund`.
+- `flaechen`: `linie`, `schatten`, `farbe`. So heben sich Karten, Felder und Kopfzeile ab.
+- `dichte`: `kompakt`, `ausgewogen`, `luftig`.
+
+Jede Option außer der, die der Entwurf zeigt, nennt in `aenderung.gestaltung` die Werte, die mit ihr anders sind, als bloße Werte: `{ "gestaltung": { "kanten": "rund" }, "steckbrief": [] }`. Ihre Entscheidungen bleiben. Daraus zeichnet die Seite je Option die Bildkachel, die Vorschau und das Nachziehen. Für einen Gestaltungswert brauchst du keine Steckbrief-Zeile (`steckbrief: []`): Er steht im Stilblatt und nach „Passt so“ mit den CSS-Variablen, die daraus folgen, in `steckbrief.md`.
+
+Eine eigene Antwort (etwa eine Markenfarbe) übersetzt du in der nächsten Runde in das Vokabular. Einen unbekannten Wert lehnt das Studio ab und nennt die bekannten.
+
+## Steckbrief
+
+`entwurf.steckbrief` ist der ganze Steckbrief, Zeile für Zeile, aufgelöst wie die Bausteine; die Seite zeigt ihn in der Seitenleiste.
+
+- Jede Zeile ist ein kurzer Satz mit ihrem `abschnitt`: `Problem`, `Nutzer:in`, `Kernablauf`, `Umfang`, `Nicht-Ziele`, `Offene Risiken`. Die Abschnitte erscheinen in der Reihenfolge ihrer ersten Zeile.
+- Eine Zeile, die eine Entscheidung geformt hat, nennt sie in `entscheidung`: Sie steht in Bleistift, bis die Entscheidung gefallen ist, danach in Tusche. Zeilen ohne `entscheidung` (etwa das Problem aus der Idee) stehen von Anfang an in Tusche.
+- Jede Entscheidung hat mindestens eine Zeile, auch eine, die nur den Umfang oder ein Nicht-Ziel festhält: Dort zeigt die Seite auch eine eigene Antwort.
+- Eine Zeile, die an einer anderen Option als der Empfehlung hängt, steht nur in deren `aenderung`; ist die Option gewählt, nimmst du sie in den nächsten Entwurf auf.
+- Eine eigene Antwort zeigt die Seite bis zur nächsten Runde als „Eigene Antwort: …“. Danach schreibst du die Zeilen so, wie du die Antwort verstanden hast.
+- Keinen Abschnitt `Offene Fragen`: Den ergänzt das Studio selbst aus den zweimal zurückgestellten Entscheidungen.
+
+## Änderung je Option
+
+Jede Option außer der, die der Entwurf zeigt, trägt in `aenderung`, was sich mit ihr gegenüber dem Entwurf dieser Runde ändert. Daraus zeigt die Seite beim Darüberfahren die Vorschau in Rotstift und zieht die Option nach dem Abschicken sofort in Tusche nach. Der Entwurf zeigt die Empfehlung, bei Zu prüfen die vormarkierte alte Antwort; diese eine Option hat keine `aenderung`.
+
+- `neu`: Bausteine, die dazukommen, je mit eigener `id` und ihrem Platz im Baum: `in` ist die `id` des Bausteins, unter dem er hängt, dazu `vor` oder `nach` mit der `id` eines Geschwisters; ohne beides steht er am Ende. Ein neuer `schritt`, eine neue `stufe` oder `region` braucht kein `in`. Was unter dem neuen Baustein hängt, steht in seinen `kinder`.
+- `geaendert`: Bausteine des Entwurfs, die anders aussehen, mit derselben `id` und allen ihren Feldern; auch Teile anderer Entscheidungen. Ohne `kinder` behält der Baustein, was unter ihm hängt: Für einen neuen Fenstertitel schickst du nur das Fenster, nicht seinen Inhalt.
+- `entfernt`: IDs der Bausteine, die wegfallen, samt allem, was unter ihnen hängt.
+- `gegenstandslos`: IDs der Entscheidungen, die mit dieser Option gegenstandslos werden; ihre Bausteine und Steckbrief-Zeilen fallen weg.
+- `steckbrief` (Pflicht): alle Zeilen der Entscheidung, wie sie mit dieser Option lauten; sie ersetzen deren Zeilen. Eine Zeile, die eine andere Entscheidung nennt, ersetzt auch deren Zeilen.
+- Neue Bausteine und Zeilen ohne `entscheidung` gehören zur Entscheidung der Option; ein geänderter Baustein behält seine.
+- Jede Änderung ist für sich vollständig und bezieht sich nur auf den Entwurf, nie auf eine andere Option.
+
+## Begriffe und ADRs
+
+Was `domain-modeling` seit der letzten Runde im Projektglossar und `docs/adr/` geschrieben hat, meldest du in der nächsten Runde unter `neu`, damit die Seitenleiste es zeigt: `begriffe` mit `name` und `definition` (wie im Glossar), `adrs` mit `nummer` (wie im Dateinamen, etwa `0004`) und `titel`. Ist nichts dazugekommen, lass `neu` weg. Einen geschärften Begriff oder geänderten ADR schickst du unter demselben Namen bzw. derselben Nummer noch einmal; er ersetzt den früheren. Beim Fortsetzen stehen alle bisherigen in `stand.runden`; schick sie nicht erneut.
+
+## Rundenergebnis
+
+Je Entscheidung der Runde steht in `antworten` genau eins davon:
+
+- `option`: der `key` der gewählten Option.
+- `eigeneAntwort`: Freitext der Nutzer:in statt einer Option. Ordne ihn ein wie eine Antwort im Chat; bleibt er unklar, stell die Entscheidung in der nächsten Runde mit geschärften Optionen erneut.
+- `spaeter: true`: Die Entscheidung ist zurückgestellt. Stell sie mit derselben `id` erst wieder, wenn sonst nichts mehr offen ist.
+
+`offeneFragen` nennt alle Entscheidungen, die zweimal zurückgestellt wurden. Stell sie nicht mehr; sie kommen als Offene Fragen in den Steckbrief.
+
+`wiedergeoeffnet` nennt, was die Nutzer:in während der Runde wieder geöffnet hat, in der Gliederung, auf der Skizze oder im Steckbrief, auch eine Offene Frage. Diese Entscheidungen sind wieder offen: Stell sie neu wie jede offene Entscheidung.
+
+`zuPruefen` nennt alle Entscheidungen, die Zu prüfen sind: Seit sie entschieden sind, wurde eine ihrer Voraussetzungen wieder geöffnet, auch über andere hinweg. Sie behalten ihre alte Antwort, bis die Nutzer:in sie neu bestätigt; gegenstandslose stehen nicht darin.
+
+- Stell eine erst, wenn sie bereit ist: Ihre Voraussetzungen sind wieder entschieden und selbst nicht Zu prüfen. Eine Runde, die eine zu früh stellt, lehnt das Studio ab und nennt, worauf sie wartet.
+- Setz `vormarkiert` auf den `key` ihrer alten Antwort und lös den Entwurf mit ihr auf: Sie hat keine `aenderung`, die Empfehlung braucht eine. Ist die alte Antwort keine Option mehr (eine eigene Antwort oder geänderte Optionen), mach eine daraus und markier sie vor.
+- Die Abschluss-Runde nimmt das Studio erst an, wenn nichts mehr Zu prüfen ist.
+
+Beim Fortsetzen stehen diese Antworten in den Rundenergebnissen von `stand`; das letzte nennt in `offeneFragen` alle Offenen Fragen und in `zuPruefen` alles, was Zu prüfen ist.
+
+## Chat während einer Runde
+
+Geantwortet wird nur auf der Seite. Was die Nutzer:in schreibt, während eine Runde wartet, ist eine Rückfrage oder ein Kommentar: Rückfragen beantwortest du kurz, Kommentare nimmst du in die nächste Runde mit. Die Runde wartet derweil weiter auf der Seite.
+
+## Rückfall auf Text
+
+Fehlt `studio_open` (der Studio-Server läuft nicht) oder meldet es einen Fehler, sag das in einer Zeile und führe das Grilling als Text weiter, wie `grilling` es vorsieht. Ebenso, wenn die Seite bei der Nutzer:in nicht lädt: Stoppe die wartende Runde (ihre Hintergrundaufgabe) und stell ihre Fragen als Text. Hat sie die Seite nur geschlossen, ruf `studio_open` noch einmal auf und öffne sie wie in Schritt 2.

@@ -1,0 +1,13 @@
+# Freie Grafik im festen Rahmen als begrenzte Ausnahme
+
+Neben den festen Bausteinen gibt es einen Baustein `grafik`, in dem Claude eine einfache Zeichnung als SVG-Text liefert. Das ändert [ADR 0002](0002-produktskizze-als-bausteine-statt-svg.md) an genau dieser Stelle: Die Produktskizze bleibt ein Baum aus Bausteinen, den die Seite anordnet ([ADR 0004](0004-anordnung-durch-die-seite.md)); nur innerhalb dieses einen Bausteins zeichnet Claude selbst. Gegen immer mehr feste Bausteine für jeden Sonderfall, weil sich ein Grundriss, ein Sitzplan oder das Schema eines Geräts nie in ein Vokabular fassen lassen, und gegen fertiges SVG für ganze Ansichten aus den Gründen von ADR 0002.
+
+Die Grenzen:
+
+- **Rahmen.** Die Seite zeigt die Zeichnung nur in einem Rahmen mit festem Seitenverhältnis (`format`), eingepasst und beschnitten. Sie kann nichts überlappen und nichts außerhalb zeichnen; ihr Platz im Fenster folgt wie bei jedem Baustein aus dem Baum.
+- **Geprüfte Auswahl.** Erlaubt sind die Hülle `svg` mit `viewBox` und die Formen `g`, `path`, `rect`, `circle`, `ellipse`, `line`, `polyline`, `polygon` und `text`, je mit einer festen Liste von Attributen und geprüften Werten. Alles andere lehnt das Studio mit dem Grund ab: Skripte, Ereignisse (`on…`), Verweise (`href`, `src`, `url(…)`), eingebettete Bilder und Schriften, `foreignObject`, `use`, `style`, `class`, Verläufe, Filter, Animationen, Kommentare und Vorspann. Dazu Obergrenzen für Länge, Zahl der Formen und Tiefe.
+- **Ein Leser, zwei Stellen.** Derselbe Leser (`seite/grafik.js`) prüft im Studio und baut auf der Seite: Er liest den Text Zeichen für Zeichen nach festen Regeln, ohne den Parser des Browsers, und ergibt einen Baum aus erlaubten Formen. Die Seite zeichnet nur aus diesem Baum und setzt den Text nie als Markup ein; besteht ein Text aus einem von Hand geänderten Stand die Prüfung nicht, bleibt der Rahmen leer.
+- **Farbrollen statt Farben.** `fill` und `stroke` nennen eine von sechs Farbrollen (`strich`, `leise`, `flaeche`, `mulde`, `ton`, `akzent`) oder `none`, nie eine feste Farbe. Die Seite setzt dahinter Bleistift, Tusche, Rotstift oder die Farben aus den Gestaltungswerten ([ADR 0005](0005-gestaltung-als-festes-vokabular.md)); die Schrift kommt ebenfalls von ihr. So stimmt die Zeichnung in Entwurf, Tusche, Vorschau, hell und dunkel.
+- **Feste Bausteine zuerst.** Der Skill sagt Claude, die freie Grafik nur zu nehmen, wenn kein fester Baustein passt.
+
+Preis: In einer freien Grafik kennt nur der Baustein als Ganzes seine Entscheidung, nicht jede Linie; ihre Texte bricht die Seite nicht um, und die Zeichnung ordnet sich für Handy und Desktop nicht um, sie wird nur kleiner. Die Qualität der Zeichnung liegt bei Claude.

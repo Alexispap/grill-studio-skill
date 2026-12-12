@@ -1,0 +1,16 @@
+{
+  "name": "alexispap-skills",
+  "owner": {
+    "name": "Alexis Papathanassopoulos"
+  },
+  "metadata": {
+    "description": "Skills von Alexis Papathanassopoulos"
+  },
+  "plugins": [
+    {
+      "name": "grill-studio",
+      "source": "./",
+      "description": "Plane eine App mit anklickbaren Fragen und einer Vorschau im Browser."
+    }
+  ]
+}

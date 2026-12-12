@@ -1,0 +1,8 @@
+node_modules/
+.impeccable/hook.cache.json
+.DS_Store
+.env
+.env.*
+.claude/
+.arbeit/
+docs/blueprints/
