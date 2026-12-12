@@ -1,6 +1,6 @@
 # Grill Studio
 
-**See what a product decision changes before you make it.** Grill Studio turns an interview into a live sketch. Try an answer, compare the result, then decide. If you change your mind later, the studio brings back the questions that depend on your choice.
+**See what a product decision changes before you make it.** Grill Studio turns an interview into a live sketch. Preview an answer, compare the result, then decide. If you change your mind later, the studio brings back the questions that depend on your choice.
 
 For the interactive version, install the plugin in Claude Code. It includes the skill and the local preview server. For chat interviews only, see [Standalone skill](#standalone-skill). Ask questions in your preferred language. The studio controls are in German.
 
@@ -8,29 +8,29 @@ For the interactive version, install the plugin in Claude Code. It includes the 
 /plugin install grill-studio --marketplace Alexispap/grill-studio-skill
 ```
 
-![Im Reparaturcafé verändert die Antwort auf die Terminfrage den Knopf und den Steckbrief.](docs/vorschau.jpg)
+![A repair café booking form, two possible answers and a live preview of the team approval option.](docs/vorschau.jpg)
 
-## Ausprobieren
+## Try it
 
-Können Gäste im Reparaturcafé direkt einen Termin buchen? Fahre über **Das Team bestätigt**. Schon vor dem Klick wird aus **Platz buchen** im Entwurf **Anfrage senden**. Wenn du später umentscheidest, siehst du, was du erneut prüfen solltest.
+Imagine a repair café. Can guests book a time slot immediately, or does the team need to approve each request? In the example above, hovering over **Das Team bestätigt** (the team confirms) changes the button from **Platz buchen** (book a slot) to **Anfrage senden** (send a request). You can see the effect before you click.
 
-Du brauchst [Claude Code](https://code.claude.com/docs/en/setup) mit Anmeldung und [Node.js](https://nodejs.org/) ab Version 20. Nutze den Installationsbefehl oben in Claude Code. Er verwendet den [eigenen Plugin-Katalog dieses Projekts](https://code.claude.com/docs/en/plugins/install). Öffne danach das Projekt, in dem deine Planung liegen soll, und starte eine neue Sitzung.
+You need [Claude Code](https://code.claude.com/docs/en/setup) with a signed-in account and [Node.js](https://nodejs.org/) 20 or later. Run the install command above in Claude Code. It uses [this repository as a plugin marketplace](https://code.claude.com/docs/en/plugins/install). Start a new session in the project where you want to save the plan, then try this prompt.
 
 ```text
-/grill-studio:grill-studio Gäste eines Reparaturcafés sollen ihren Termin selbst wählen.
+/grill-studio:grill-studio Help me plan a booking app for a repair café. Guests should be able to choose a time slot.
 ```
 
-Wenn deine Version den Installationsbefehl oben noch nicht kennt, nutze diese zwei Befehle in Claude Code.
+If your version of Claude Code doesn't support the one-step install, run these two commands instead.
 
 ```text
 /plugin marketplace add Alexispap/grill-studio-skill
 /plugin install grill-studio@alexispap-skills
 ```
 
-Du kannst auch [das komplette Plugin herunterladen](https://github.com/Alexispap/grill-studio-skill/releases/latest/download/Grill-Studio.zip), entpacken und [für eine Sitzung starten](https://code.claude.com/docs/en/plugins/create). Gib im Terminal den Pfad zum entpackten Ordner an. Die Ordner `.claude-plugin`, `dist` und `seite` gehören zusammen.
+To try the plugin [for one session](https://code.claude.com/docs/en/plugins/create), [download the complete plugin](https://github.com/Alexispap/grill-studio-skill/releases/latest/download/Grill-Studio.zip), unzip it and run the following command in your terminal. Replace the example path with the folder containing `.claude-plugin`, `dist` and `seite`. The plugin comes prebuilt.
 
 ```sh
-claude --plugin-dir "/Pfad/zu/grill-studio"
+claude --plugin-dir "/path/to/grill-studio"
 ```
 
 ## Standalone skill
@@ -43,36 +43,36 @@ npx skills add Alexispap/grill-studio-skill --skill grill-studio
 
 Ask your agent to use Grill Studio to plan a product. In chat mode it explains how each answer would change your design. The browser, saved rounds and file exports require the full plugin above. Choose one installation method per client.
 
-## Im Studio arbeiten
+## Working in the studio
 
-- **Vorschau** zeigt dir beim Überfahren einer Antwort, was sich ändern würde. Ein Klick bestätigt die Wahl. Du kannst auch selbst antworten oder die Frage verschieben.
-- **Gestaltung** lässt dich Farben, Schriften und Abstände vergleichen. Wechsle zwischen Handy und Desktop, um denselben Entwurf in beiden Größen zu sehen.
-- **Gliederung** öffnet frühere Entscheidungen erneut. Abhängige Fragen sind mit „Zu prüfen“ markiert.
-- **Passt so** speichert den fertigen Entwurf. Eine funktionsfähige App entsteht erst in einem eigenen Arbeitsschritt.
+- **Preview a choice.** Hover over an answer to see the proposed change. Click to choose it, write your own answer or select **Später** to come back to it.
+- **Explore the design.** Open **Gestaltung** to compare colors, type and spacing. Switch between phone and desktop views of the same draft.
+- **Revisit a decision.** Select an earlier decision in the outline. Any choices that depend on it are marked **Zu prüfen** for review.
+- **Finish the plan.** Select **Passt so** to save the final design. Building the app is a separate step.
 
-## Speichern und weitergeben
+## Saving and sharing
 
-Die Vorschau läuft auf deinem Rechner. Der verwendete KI-Dienst erhält die Inhalte der Fragerunden und beim Fortsetzen den gespeicherten Stand. Wähle eine passende Umgebung für vertrauliche Vorhaben. Besprochene Begriffe und Entscheidungen können zusätzlich in Projektdateien wie `GLOSSARY.md`, `CONTEXT.md` und `docs/adr/` stehen.
+The preview runs on your computer. Your AI provider receives the interview answers and, when you resume, the saved project history. Use an environment appropriate for the material. Agreed terms and decisions may also appear in project files such as `GLOSSARY.md`, `CONTEXT.md` and `docs/adr/`.
 
-Unter `docs/blueprints/<vorhaben>/` liegen diese Dateien.
+Grill Studio saves these files in `docs/blueprints/<project-name>/` within your project.
 
-| Datei | Inhalt |
+| File | Contents |
 | --- | --- |
-| `blueprint.json` | Privater Arbeitsstand mit allen Runden und Antworten. Behalte ihn zum Fortsetzen im selben Projekt. Schließe ihn bei Bedarf von der Versionsverwaltung aus. |
-| `blueprint.html` | Eigenständige Ansicht mit dem letzten Entwurf. Ab 0.8.2 enthält sie keinen eingebetteten Rundenverlauf und keine separaten Rohantworten. |
-| `steckbrief.md` | Zusammenfassung mit Entscheidungen, Gestaltung und offenen Fragen. |
+| `blueprint.json` | Private working file with all rounds and answers. Keep it to resume the project. Exclude it from version control if needed. |
+| `blueprint.html` | A self-contained, offline view of the final sketch. As of 0.8.2, it omits the interview history and separate raw answer records. |
+| `steckbrief.md` | A summary of decisions, scope, design and open questions. |
 
-**Prüfe die sichtbaren Inhalte vor der Weitergabe.** Die Ausgangsidee und in den Entwurf übernommene Angaben bleiben enthalten. Frühere HTML-Dateien ändern sich durch ein Update nicht. Öffne das Vorhaben mit der neuen Version, bitte um einen neuen Export und bestätige mit **Passt so**.
+**Review the visible content before sharing.** The original project brief and any details incorporated into the design remain visible. Updating the plugin does not change older HTML files. To replace one, reopen the project with the new version, request a fresh export and confirm with **Passt so**.
 
-Bei einem Neuladen im selben Tab bleiben bestätigte Antworten erhalten, sofern der Browser Sitzungsspeicher erlaubt. Schließe die Runde ab, bevor du den Tab oder die Sitzung beendest. Zum Fortsetzen nenne im selben Projekt den bisherigen Namen.
+Confirmed answers survive a reload in the same tab if the browser allows session storage. Finish the round before closing the tab or ending the session. To resume, use the same project name in the same folder.
 
-## Herkunft und Lizenz
+## Credits and license
 
-Grill Studio von [Alexis Papathanassopoulos](https://github.com/Alexispap) steht unter der [MIT-Lizenz](LICENSE). Die Fragemethode und die Arbeit mit Projektbegriffen basieren auf [grilling und domain-modeling von Matt Pocock](https://github.com/mattpocock/skills/tree/d53cabc38325c1c0ac60ab59d357f51783200cf6). Seine [MIT-Lizenz](skills/grill-studio/references/LICENSE-mattpocock-skills.txt) liegt den Originaltexten bei. [Alle Quellen und Lizenzhinweise](THIRD_PARTY.md).
+Grill Studio by [Alexis Papathanassopoulos](https://github.com/Alexispap) is available under the [MIT license](LICENSE). The interview method and the approach to project terminology are based on [Matt Pocock's grilling and domain-modeling skills](https://github.com/mattpocock/skills/tree/d53cabc38325c1c0ac60ab59d357f51783200cf6). The original reference texts include [his MIT license](skills/grill-studio/references/LICENSE-mattpocock-skills.txt). See [third-party credits and licenses](THIRD_PARTY.md) for all bundled components.
 
-## Entwicklung
+## Development
 
-Für die lokale Prüfung brauchst du Node.js 24 und Google Chrome. Die Tests bauen beide ausgelieferten Programme neu und verwenden fiktive Projekte ohne KI-Konto.
+Use Node.js 24 and Google Chrome to run the full suite. The tests rebuild the server and offline viewer and use fictional projects without an AI account.
 
 ```sh
 npm ci
@@ -80,4 +80,4 @@ npm run typecheck
 npm test
 ```
 
-Die Browser- und Serverprüfungen decken den lokalen Ablauf ab. Das Verhalten in einer angemeldeten KI-Sitzung hängt vom jeweiligen Programm und Modell ab.
+The browser and server tests cover the local workflow. Behavior in a signed-in AI session depends on the client and model.
