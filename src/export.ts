@@ -78,7 +78,9 @@ function schlussansicht(z: Zustand): Zustand {
     }
   }
   ansicht.skizze = {
-    entwurf: { blaetter: entwurf.blaetter, bausteine, steckbrief: entwurf.steckbrief, gestaltung },
+    entwurf: { blaetter: entwurf.blaetter, bausteine, steckbrief: entwurf.steckbrief, gestaltung,
+      testlauf: entwurf.testlauf?.filter(s => !s.entscheidung || inTusche.includes(s.entscheidung)),
+      uebergabe: entwurf.uebergabe },
     inTusche: inTusche.filter((id) => sichtbar.has(id)),
     eigeneAntworten: [],
   };
@@ -99,12 +101,18 @@ function alsMarkdown({ vorhaben, idee, skizze, offeneFragen }: Zustand): string 
     abschnitte.set(zeile.abschnitt, [...(abschnitte.get(zeile.abschnitt) ?? []), einzeilig(zeile.text)]);
   }
   const gestaltung = skizze?.entwurf.gestaltung;
+  const plan = skizze?.entwurf.uebergabe;
   const alsAbschnitt = ([abschnitt, zeilen]: [string, string[]]) => `## ${einzeilig(abschnitt)}\n\n${zeilen.map((z) => `- ${z}`).join('\n')}`;
   return (
     [
       `# ${einzeilig(vorhaben)}`,
       ...(idee.trim() ? [einzeilig(idee)] : []),
       ...[...abschnitte].map(alsAbschnitt),
+      ...(plan ? [alsAbschnitt(['Anforderungen', plan.anforderungen.map(einzeilig)]),
+         alsAbschnitt(['Datenmodell', plan.datenmodell.map(einzeilig)]),
+         alsAbschnitt(['Abnahmekriterien', plan.abnahme.map(einzeilig)])] : []),
+      ...(skizze?.entwurf.testlauf?.length ? [alsAbschnitt(['Testablauf', skizze.entwurf.testlauf.flatMap(s =>
+        [einzeilig(s.aktion + ' → ' + s.ergebnis), ...(s.sonderfaelle ?? []).map(f=>einzeilig(f.fall+' → '+f.ergebnis))])])] : []),
       ...(gestaltung ? [gestaltungAlsMarkdown(gestaltung, inTusche)] : []),
       ...(offeneFragen.length ? [alsAbschnitt(['Offene Fragen', offeneFragen.map((o) => einzeilig(o.frage))])] : []),
     ].join('\n\n') + '\n'

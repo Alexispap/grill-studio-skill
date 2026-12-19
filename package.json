@@ -1,6 +1,6 @@
 {
   "name": "grill-studio",
-  "version": "0.8.2",
+  "version": "2.0.0",
   "private": true,
   "description": "Visuelles Grilling: Antworten anklicken, während ein Blueprint des Vorhabens entsteht.",
   "type": "module",
@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node scripts/bauen.mjs",
+    "build": "node scripts/bauen.mjs && node demo/build.mjs",
     "typecheck": "tsc",
     "test": "npm run build && vitest run",
     "schriften": "node scripts/schriften-kopieren.mjs",

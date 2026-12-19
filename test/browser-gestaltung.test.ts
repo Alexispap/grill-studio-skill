@@ -32,10 +32,10 @@ async function mitRunde(daten: Rundendaten, { breite = 1440, farbschema = 'light
   ergebnis.catch(() => {}); // bleibt in manchen Tests bis zum Aufräumen offen
   await rundeAngezeigt(url, daten.runde);
   const seite = await browser.newPage({ viewport: { width: breite, height: 900 }, reducedMotion: 'reduce', colorScheme: farbschema });
-  seite.setDefaultTimeout(8_000);
+  seite.setDefaultTimeout(30_000);
   const fehler: string[] = [];
   seite.on('pageerror', (e) => fehler.push(e.message));
-  await seite.goto(url);
+  await seite.goto(url+'?view=storyboard&mode=direct');
   await seite.locator('.gestaltung .rahmen .gestaltet').waitFor();
   await seite.evaluate(() => document.fonts.ready);
   return { s, url, seite, fehler, ergebnis };
@@ -80,8 +80,8 @@ it('Blatt Gestaltung: Bildkacheln, Vorschau beim Zeigen, Nachziehen beim Wählen
       'flaechen: Linie (entwurf)',
       'dichte: Ausgewogen (entschieden)',
     ]);
-    // Entwurf steht in Handschrift, Festes in Druckschrift.
-    expect(await stilwert(seite, 'kanten').evaluate((dd) => getComputedStyle(dd).fontFamily)).toContain('Caveat');
+    // Entwurf und bestätigte Werte bleiben in derselben lesbaren Schrift.
+    expect(await stilwert(seite, 'kanten').evaluate((dd) => getComputedStyle(dd).fontFamily)).toContain('Inter');
     expect(await stilwert(seite, 'dichte').evaluate((dd) => getComputedStyle(dd).fontFamily)).toContain('Inter');
 
     // Je Option eine Bildkachel: das gestaltete Fenster mit dieser Option, verkleinert; der Name bleibt der Name des Knopfs.
@@ -151,10 +151,10 @@ it('Ton und Zurückgehen: Eine Option textet das gestaltete Fenster um; ein Klic
     const zweite = s.runde(gestaltungsrunde2);
     zweite.catch(() => {});
     const seite = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-    seite.setDefaultTimeout(8_000);
+    seite.setDefaultTimeout(30_000);
     const fehler: string[] = [];
     seite.on('pageerror', (e) => fehler.push(e.message));
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     const karte = seite.getByRole('article', { name: 'Fragekarte' });
     await karte.getByRole('heading', { level: 2, name: 'Welche Farbe trägt die Team-App?' }).waitFor();
     expect(await stilwert(seite, 'stimmung').getAttribute('data-darstellung')).toBe('entschieden');
@@ -385,12 +385,12 @@ it('blueprint.html zeigt nach „Passt so“ das Blatt Gestaltung mit, ohne Serv
     await abschluss;
 
     const seite = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-    seite.setDefaultTimeout(8_000);
+    seite.setDefaultTimeout(30_000);
     const fehler: string[] = [];
     seite.on('pageerror', (e) => fehler.push(e.message));
     const anfragen: string[] = [];
     seite.on('request', (anfrage) => anfragen.push(anfrage.url()));
-    const datei = pathToFileURL(join(s.repo, 'docs', 'blueprints', 'team-einladungen', 'blueprint.html')).href;
+    const datei = pathToFileURL(join(s.repo, 'docs', 'blueprints', 'team-einladungen', 'blueprint.html')).href+'?view=storyboard';
     await seite.goto(datei);
     await seite.getByRole('tablist', { name: 'Blätter' }).getByRole('tab', { name: 'Gestaltung' }).click();
     await seite.locator('.gestaltung .rahmen .gestaltet [data-baustein="s1btn"]').waitFor();

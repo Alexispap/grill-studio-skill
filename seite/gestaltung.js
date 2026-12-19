@@ -1,4 +1,5 @@
 // @ts-check
+import { t } from './sprache.js';
 // Das Blatt Gestaltung (ADR 0005): zeigt ein Fenster des Blatts Screens gestaltet, also dieselben Bausteine wie dort, aber
 // mit echten Farben, Schriften, Rundungen und Abständen statt als Linienzeichnung, daneben das Stilblatt. Der
 // Zeichen-Baukasten (baukasten.js) baut die Bausteine wie immer; gestaltung.css kleidet sie ein und liest dafür nur die
@@ -72,15 +73,18 @@ function einkleiden(el, werte) {
  * Das gestaltete Fenster eines Entwurfs: die Zeichnung des Baukastens ohne Zeichen-Sprache, eingekleidet mit den
  * Gestaltungswerten. `null`, wenn der Entwurf keine Gestaltung oder kein Fenster hat.
  * @param {Entwurf} entwurf @param {Exclude<Geraet, 'beide'>} [fuer] das Gerät, für das es angeordnet wird
+ * @param {boolean} [interaktiv] Verknüpfungen zur Entscheidung erhalten.
  * @returns {HTMLElement | null}
  */
-export function gestaltetZeichnen(entwurf, fuer = 'entworfen') {
+export function gestaltetZeichnen(entwurf, fuer = 'entworfen', interaktiv = false) {
   const entworfen = gestaltetesFenster(entwurf)?.fenster;
   const fenster = entworfen && fuerGeraet(entworfen, fuer);
   const zeichnung = fenster && entwurf.gestaltung ? bausteinZeichnen(fenster, 'entschieden', OHNE_ZEICHENSPRACHE) : null;
   if (!entworfen || !fenster || !entwurf.gestaltung || !zeichnung) return null;
   for (const teil of [zeichnung, ...zeichnung.querySelectorAll('[data-darstellung]')]) {
-    for (const merkmal of ['data-darstellung', 'data-entscheidung', 'data-bestand']) teil.removeAttribute(merkmal);
+    teil.removeAttribute('data-darstellung');
+    teil.removeAttribute('data-bestand');
+    if(!interaktiv)teil.removeAttribute('data-entscheidung');
   }
   const stueck = e('div', 'gestaltet', zeichnung);
   einkleiden(stueck, stilwerte(entwurf.gestaltung));
@@ -172,13 +176,13 @@ export function gestaltungZeigen(flaeche, was) {
       'dd',
       { 'data-aspekt': aspekt, 'data-darstellung': art, 'data-entscheidung': entscheidung ?? null },
       aspekt === 'farbe' ? e('i', { class: 'tupfer', style: `background:${werte.farbe.wert}` }) : null,
-      eigene ?? inWorten(aspekt, werte),
+      eigene ?? (aspekt === 'stimmung' || aspekt === 'farbe' ? inWorten(aspekt, werte) : t(inWorten(aspekt, werte))),
     );
-    return e('div', '', e('dt', '', ASPEKTNAMEN[aspekt]), wert);
+    return e('div', '', e('dt', '', t(ASPEKTNAMEN[aspekt])), wert);
   });
   /** @type {HTMLElement} */ (blatt.lastElementChild).replaceChildren(
-    e('div', 'etikett', 'Stilblatt'),
-    e('div', 'farben', FARBFELDER.map(([name, titel]) => e('i', { style: `background:${farben[name]}`, title: titel, 'data-farbe': name }))),
+    e('div', 'etikett', t('Stilblatt')),
+    e('div', 'farben', FARBFELDER.map(([name, titel]) => e('i', { style: `background:${farben[name]}`, title: t(titel), 'data-farbe': name }))),
     probe,
     e('dl', 'stilwerte', zeilen),
   );
@@ -190,7 +194,7 @@ function geruest(flaeche) {
   if (da instanceof HTMLElement && da.classList.contains('gestaltung')) return da;
   const blatt = e(
     'div',
-    { class: 'gestaltung', role: 'group', 'aria-label': 'Produktskizze, Blatt Gestaltung' },
+    { class: 'gestaltung', role: 'group', 'aria-label': t('Produktskizze, Blatt Gestaltung') },
     e(
       'figure',
       'gestaltung-fenster',
@@ -200,9 +204,9 @@ function geruest(flaeche) {
         e('span', 'etikett'),
         e(
           'span',
-          { class: 'geraete-schalter', role: 'group', 'aria-label': 'Gerät' },
+          { class: 'geraete-schalter', role: 'group', 'aria-label': t('Gerät') },
           GERAETE.map(([wert, name]) => {
-            const knopf = e('button', { type: 'button', 'data-geraet': wert, 'aria-pressed': 'false' }, name);
+            const knopf = e('button', { type: 'button', 'data-geraet': wert, 'aria-pressed': 'false' }, t(name));
             knopf.addEventListener('click', () => {
               geraet = wert;
               const was = zuletzt.get(flaeche);
@@ -214,7 +218,7 @@ function geruest(flaeche) {
       ),
       e('div', 'geraete'),
     ),
-    e('aside', { class: 'stilblatt', 'aria-label': 'Stilblatt' }),
+    e('aside', { class: 'stilblatt', 'aria-label': t('Stilblatt') }),
   );
   flaeche.replaceChildren(blatt);
   return blatt;

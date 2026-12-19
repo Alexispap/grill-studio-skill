@@ -1,4 +1,5 @@
 // @ts-check
+import { t } from './sprache.js';
 // Gliederung links (Variante B): alle aktiven Entscheidungen, nach Abhängigkeit eingerückt, mit Zustand als Symbol und
 // einem Zähler. Offenes steht in Handschrift, Entschiedenes in Druckschrift, die aktuelle Frage ist markiert (studio.css).
 // Was anklickbar ist, steht als Knopf da; sein Klick geht wie jeder Klick auf eine Entscheidung an verknuepfung.js.
@@ -36,7 +37,7 @@ export function gliederungZeigen(ort, { eintraege, aktuell, anklickbar }) {
     : null;
   const entschieden = eintraege.filter((e) => e.zustand === 'entschieden').length;
   ort.replaceChildren(
-    h('div', { class: 'gliederung-kopf' }, h('span', {}, 'Entscheidungen'), h('span', {}, `${entschieden}/${eintraege.length}`)),
+    h('div', { class: 'gliederung-kopf' }, h('span', {}, t('Entscheidungen')), h('span', {}, `${entschieden}/${eintraege.length}`)),
     h('ol', {}, ...eintraege.map((e) => eintrag(e, e.id === aktuell, anklickbar(e.id)))),
   );
   if (fokus) /** @type {HTMLElement | null} */ (ort.querySelector(`[data-entscheidung="${CSS.escape(fokus)}"] button`))?.focus();
@@ -47,7 +48,7 @@ export function gliederungZeigen(ort, { eintraege, aktuell, anklickbar }) {
  * @param {GliederungsEintrag} e @param {boolean} aktuell @param {boolean} anklickbar
  */
 function eintrag(e, aktuell, anklickbar) {
-  const inhalt = [h('span', { class: 'symbol', role: 'img', 'aria-label': ZUSTANDSNAMEN[e.zustand] }), h('span', { class: 'kurz' }, e.kurz)];
+  const inhalt = [h('span', { class: 'symbol', role: 'img', 'aria-label': t(ZUSTANDSNAMEN[e.zustand]) }), h('span', { class: 'kurz' }, e.kurz)];
   return h(
     'li',
     {

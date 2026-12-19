@@ -1,4 +1,5 @@
 // @ts-check
+import { t } from './sprache.js';
 // Leitlinien des Storyboards: Von jedem Teil, das eine Entscheidung geformt hat, führt eine Linie zu dieser Entscheidung
 // am Rand (Kennung und Kurzname). Alles wird erst nach dem Layout aus den echten Rechtecken berechnet: Jede Notiz rückt
 // auf die Höhe ihres Teils, die Linie verlässt das Teil auf einer freien Höhe und streicht keinen Text durch. Ist auf
@@ -70,7 +71,7 @@ function wegVon(ziel, oben, rechts, stuecke, belegt) {
     const ende = randSichtbar(absatz) ? absatz.getBoundingClientRect().right : textRechteck(absatz).right + 4;
     r = { left: zeile.left, right: Math.max(ende, zeile.right), top: zeile.top, bottom: zeile.bottom };
     unter = [zeile.left, zeile.right, zeile.bottom + 1.5];
-  } else if (!randSichtbar(ziel)) {
+  } else if (!ziel.classList.contains('k-button') && !randSichtbar(ziel)) {
     const text = textRechteck(ziel);
     if (text.width) r = text;
   }
@@ -165,8 +166,8 @@ export function leitlinienZeichnen(schritt, bild, notizen, name) {
     notiz.dataset.darstellung = darstellung;
     notiz.setAttribute('data-stueck', '');
     if (entscheidung) notiz.dataset.entscheidung = entscheidung;
-    const kurz = entscheidung ? name(entscheidung) : null;
-    for (const [text, klasse] of [[entscheidung ?? 'Bestand', 'kennung'], [kurz, 'name']]) {
+    const kurz = entscheidung ? name(entscheidung) || t('Entwurf') : t('Bestand');
+    for (const [text, klasse] of [[entscheidung, 'kennung'], [kurz, 'name']]) {
       if (!text) continue;
       const zeile = document.createElement('span');
       zeile.className = `t ${klasse}`;

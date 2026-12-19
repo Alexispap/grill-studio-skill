@@ -33,7 +33,7 @@ async function werkstatt(farbschema: 'light' | 'dark', breite = 1440) {
   s.runde(runde).catch(() => {}); // bleibt bis zum Aufräumen offen
   const seite = await browser.newPage({ viewport: { width: breite, height: 900 }, reducedMotion: 'reduce', colorScheme: farbschema });
   seite.setDefaultTimeout(8_000);
-  await seite.goto(url);
+  await seite.goto(url+'?view=storyboard&mode=direct');
   await seite.getByText('Runde 2 ·').waitFor();
   await seite.locator('.bogen[data-leitlinien]').waitFor();
   await seite.evaluate(() => document.fonts.ready);

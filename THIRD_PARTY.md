@@ -4,10 +4,10 @@ Grill Studio von Alexis Papathanassopoulos steht unter der [MIT-Lizenz](LICENSE)
 
 ## Matt Pocock
 
-Die Methode für die Fragerunden und die Projektbegriffe stammt von [Matt Pocock](https://github.com/mattpocock/skills/tree/d53cabc38325c1c0ac60ab59d357f51783200cf6). Copyright (c) 2026 Matt Pocock. Die folgenden Originaltexte sind unter der [MIT-Lizenz von Matt Pocock](skills/grill-studio/references/LICENSE-mattpocock-skills.txt) als Referenz enthalten. Die beiden Dateien namens SKILL.md haben hier eindeutige Dateinamen.
+Die Methode für die Fragerunden und die Projektbegriffe stammt von [Matt Pocock](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb). Copyright (c) 2026 Matt Pocock. Die folgenden Originaltexte sind unter der [MIT-Lizenz von Matt Pocock](skills/grill-studio/references/LICENSE-mattpocock-skills.txt) als Referenz enthalten. Die beiden Dateien namens SKILL.md haben hier eindeutige Dateinamen.
 
-- [grilling](https://github.com/mattpocock/skills/tree/d53cabc38325c1c0ac60ab59d357f51783200cf6/skills/productivity/grilling) als [grilling.md](skills/grill-studio/references/grilling.md)
-- [domain-modeling](https://github.com/mattpocock/skills/tree/d53cabc38325c1c0ac60ab59d357f51783200cf6/skills/engineering/domain-modeling) als [domain-modeling.md](skills/grill-studio/references/domain-modeling.md) mit [CONTEXT-FORMAT.md](skills/grill-studio/references/CONTEXT-FORMAT.md) und [ADR-FORMAT.md](skills/grill-studio/references/ADR-FORMAT.md)
+- [grilling](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling) als [grilling.md](skills/grill-studio/references/grilling.md)
+- [domain-modeling](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/domain-modeling) als [domain-modeling.md](skills/grill-studio/references/domain-modeling.md) mit [GLOSSARY-FORMAT.md](skills/grill-studio/references/GLOSSARY-FORMAT.md) und [ADR-FORMAT.md](skills/grill-studio/references/ADR-FORMAT.md)
 
 Grill Studio ergänzt eine eigene lokale Oberfläche, interaktive Vorschauen, den gespeicherten Arbeitsstand und den Export. Es ist ein unabhängiges Projekt.
 

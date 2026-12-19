@@ -1,4 +1,5 @@
 // @ts-check
+import { t } from './sprache.js';
 // Produktskizze als annotiertes Storyboard: Tabs der Blätter, das gewählte Blatt und die Legende. Das Blatt Screens zeigt
 // die Nutzerreise als nummerierte Schritte, je mit Titel, einem Satz, dem passenden Fenster und den Entscheidungen am
 // Rand; das Blatt Architektur den Weg der Daten als Zeitleiste. Claude liefert Bäume aus Bausteinen ohne Positionen
@@ -46,6 +47,7 @@ const gezeichnet = new WeakMap();
  * @param {{ tabs: HTMLElement, flaeche: HTMLElement }} orte
  * @param {{
  *   entwurf: Entwurf | null,
+ *   produkt?: () => HTMLElement,
  *   alteFassung: boolean,
  *   blatt: Blatt | null,
  *   darstellung: import('./baukasten.js').DarstellungVon,
@@ -60,7 +62,7 @@ const gezeichnet = new WeakMap();
  *   Vorschau ihn selbst betrifft, `name` den Kurznamen einer Entscheidung. `gestaltung` ist, was das Blatt Gestaltung
  *   zeigt; `null` ohne Gestaltung.
  */
-export function skizzeZeigen(orte, { entwurf, alteFassung, blatt, darstellung, vorschau, vorschauBlaetter, nachziehen, name, blattWaehlen, gestaltung }) {
+export function skizzeZeigen(orte, { entwurf, produkt, alteFassung, blatt, darstellung, vorschau, vorschauBlaetter, nachziehen, name, blattWaehlen, gestaltung }) {
   const stand = gezeichnet.get(orte.flaeche);
   if (!entwurf) {
     orte.tabs.replaceChildren();
@@ -78,14 +80,21 @@ export function skizzeZeigen(orte, { entwurf, alteFassung, blatt, darstellung, v
       tab.setAttribute('aria-selected', String(b === aktiv));
       if (b !== aktiv && vorschauBlaetter.has(b)) {
         tab.dataset.vorschau = 'true';
-        tab.setAttribute('aria-description', 'ändert sich mit der Vorschau');
+        tab.setAttribute('aria-description', t('ändert sich mit der Vorschau'));
       }
-      tab.textContent = BLATTNAMEN[b];
+      tab.textContent = t(BLATTNAMEN[b]);
       tab.addEventListener('click', () => blattWaehlen(b));
       return tab;
     }),
   );
 
+  if(aktiv==='screens' && produkt && !alteFassung && entwurf.bausteine.some(b=>b.typ==='schritt'&&b.kinder?.length)){
+    stand?.beobachter?.disconnect();
+    gezeichnet.delete(orte.flaeche);
+    orte.flaeche.replaceChildren(produkt());
+    orte.flaeche.scrollTop=0;
+    return;
+  }
   // Das Blatt Gestaltung hat keine Schritte und Leitlinien: Es zeichnet sich selbst und bleibt dabei stehen, wo es kann.
   if (aktiv === 'gestaltung' && gestaltung && !alteFassung) {
     stand?.beobachter?.disconnect();
@@ -99,18 +108,18 @@ export function skizzeZeigen(orte, { entwurf, alteFassung, blatt, darstellung, v
   // Ändert sich nichts an dem, was zu sehen ist, bleibt das Blatt stehen: kein Flackern, kein neu gestartetes Nachziehen.
   /** @type {import('./baukasten.js').DarstellungVon} */
   const gezeigt = (teil) => vorschau(teil.id) ?? darstellung(teil);
-  const kennzeichen = JSON.stringify([aktiv, alteFassung, wurzeln, zustaende(wurzeln, gezeigt, name), nachziehen?.seit ?? 0]);
+  const kennzeichen = JSON.stringify([document.documentElement.lang, aktiv, alteFassung, wurzeln, zustaende(wurzeln, gezeigt, name), nachziehen?.seit ?? 0]);
   if (stand?.kennzeichen === kennzeichen) return;
   stand?.beobachter?.disconnect();
   if (alteFassung) {
-    orte.flaeche.replaceChildren(e('p', 'skizze-hinweis', 'Diese Skizze stammt aus einer älteren Fassung. Sie erscheint mit der nächsten Runde neu.'));
+    orte.flaeche.replaceChildren(e('p', 'skizze-hinweis', t('Diese Skizze stammt aus einer älteren Fassung. Sie erscheint mit der nächsten Runde neu.')));
     gezeichnet.set(orte.flaeche, { kennzeichen, blatt: aktiv });
     return;
   }
 
   const bogen = e('div', aktiv === 'screens' ? 'bogen storyboard' : 'bogen zeitleiste');
   bogen.setAttribute('role', 'group');
-  bogen.setAttribute('aria-label', `Produktskizze, Blatt ${BLATTNAMEN[aktiv]}`);
+  bogen.setAttribute('aria-label', `${t('Produktskizze')}, ${t(BLATTNAMEN[aktiv])}`);
   const vergangen = nachziehen ? performance.now() - nachziehen.seit : 0;
   // Viele Teile ziehen sich enger gestaffelt nach, damit das Ganze nach gut zwei Sekunden steht.
   const abstand = Math.min(STAFFEL_MS, GANZE_STAFFEL_MS / Math.max(1, nachziehen ? teileVon(wurzeln, nachziehen.entscheidungen) : 0));
@@ -179,6 +188,7 @@ const vorDenSchriften = new WeakMap();
  * @param {HTMLElement} flaeche @param {string} entscheidung
  */
 export function entscheidungZeigen(flaeche, entscheidung) {
+  if(flaeche.querySelector('.product'))return;
   if (document.fonts.status !== 'loaded') vorDenSchriften.set(flaeche, entscheidung);
   const teile = [...flaeche.querySelectorAll('.bogen [data-baustein][data-entscheidung]')].filter((el) => el.getAttribute('data-entscheidung') === entscheidung);
   const rahmen = flaeche.getBoundingClientRect();
@@ -278,11 +288,11 @@ function kennzeichnen(el, b, weise) {
 function legende() {
   const liste = document.createElement('ul');
   liste.className = 'legende';
-  liste.setAttribute('aria-label', 'Legende');
+  liste.setAttribute('aria-label', t('Legende'));
   for (const [art, name] of LEGENDE) {
     const eintrag = document.createElement('li');
     eintrag.dataset.art = art;
-    eintrag.append(document.createElement('i'), name);
+    eintrag.append(document.createElement('i'), t(name));
     liste.append(eintrag);
   }
   return liste;

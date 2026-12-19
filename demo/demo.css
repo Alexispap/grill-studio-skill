@@ -1,0 +1,25 @@
+.demo .marke:after{content:"Demo";font:550 12px var(--f-ui);letter-spacing:0;color:var(--rotstift);margin-left:4px}
+.demo .k-h2:before{content:'';display:block;height:94px;margin:-4px 0 10px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 104'%3E%3Cellipse cx='108' cy='96' rx='96' ry='3' fill='%23cabb9c' opacity='.4'/%3E%3Cg fill='none' stroke='%232b2823' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cg fill='%23fffaf1'%3E%3Ccircle cx='49' cy='65' r='30'/%3E%3Ccircle cx='167' cy='65' r='30'/%3E%3C/g%3E%3Cpath d='M49 65L81 28L96 69L49 65M151 26L167 65M154 34Q123 69 96 69L81 28M85 39Q119 55 148 24' stroke='%23db5123' stroke-width='5'/%3E%3Cpath d='M81 28L77 17M65 16H89M151 26L145 9H130M162 15H193L188 31H166Z M171 16L173 30M181 16V31M165 22H191'/%3E%3Ccircle cx='96' cy='69' r='8' fill='%23fffaf1'/%3E%3Cpath d='M96 69L102 81H111M20 50Q28 29 55 31M139 46Q152 27 177 33'/%3E%3C/g%3E%3C/svg%3E")}
+@media print{
+ html,body,.app,.buehne,.papier,.skizze,.dock{height:auto!important;max-height:none!important;overflow:visible!important;display:block!important}
+ .demo .gliederung,.demo .karte-fuss,.demo .sprache,.demo .umschalter,.demo .seitenleiste,.demo .tooltip{display:none}
+}
+.demo .app .sprache{margin-left:0}
+.demo .app .tools{flex:1}
+.demo .tools select{margin-right:auto}
+.demo[data-scene=fit] .k-h2:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 130'%3E%3Cg fill='none' stroke-linecap='round' stroke-width='11' transform='rotate(-90 150 65)'%3E%3Ccircle cx='150' cy='65' r='56' stroke='%23dae8df'/%3E%3Ccircle cx='150' cy='65' r='56' stroke='%23166b58' stroke-dasharray='264 350'/%3E%3Ccircle cx='150' cy='65' r='39' stroke='%23ea7243' stroke-dasharray='143 250'/%3E%3C/g%3E%3Cpath d='M140 69h6l4-16 5 24 4-12h6' fill='none' stroke='%23166b58' stroke-width='3'/%3E%3C/svg%3E")}
+.demo[data-scene=team] .k-h2:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 110'%3E%3Cdefs%3E%3Cg id='person'%3E%3Ccircle r='46' stroke='%23fffdf8' stroke-width='4'/%3E%3Ccircle cy='-12' r='13' fill='white'/%3E%3Cpath d='M-26 24 Q-26 -4 0 1 Q26 -4 26 24' fill='white'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23person' x='81' y='55' fill='%23c75236'/%3E%3Cuse href='%23person' x='219' y='55' fill='%23166b58'/%3E%3Cuse href='%23person' x='150' y='55' fill='%233e509f'/%3E%3C/svg%3E")}
+@media(max-width:1050px){
+ .demo .app .tools{flex:1 0 100%;justify-content:space-between;flex-wrap:nowrap}
+ .demo .app .sprache{margin-left:auto}
+}
+@media(max-width:370px){
+ .demo .app .tools select{max-width:95px}
+ .demo .app .tools button{padding-inline:3px}
+ .demo .app .tools .history{width:37px}
+}
+.demo .vorhaben,.demo .blaetter,.demo .leiste-tabs{display:none}
+.demo .k-h2:before{height:clamp(54px,calc(100dvh - 720px),146px)}
+.demo .werkstatt .k-h2:before{height:68px}
+@media(max-width:640px){.demo .k-h2:before{height:clamp(38px,calc(100dvh - 685px),92px)}.demo .werkstatt .k-h2:before{display:none}}
+@media(max-height:700px){.demo .k-h2:before{display:none}}

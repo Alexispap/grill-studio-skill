@@ -1,10 +1,14 @@
-# Grill Studio
+# Grill Studio 2.0
 
 ![Grill Studio – Preview each choice in a live sketch. A selected answer points to the button it changes in a bicycle repair booking app.](docs/grill-studio-github.jpg)
 
+[Try the interactive demo](https://alexispap.github.io/grill-studio-skill/) · [Watch the 20-second walkthrough](docs/grill-studio.mp4)
+
 **See what a product decision changes before you make it.** Grill Studio turns an interview into a live sketch. Preview an answer, compare the result, then decide. If you change your mind later, the studio brings back the questions that depend on your choice.
 
-For the interactive version, install the plugin in Claude Code. It includes the skill and the local preview server. For chat interviews only, see [Standalone skill](#standalone-skill). Ask questions in your preferred language. The studio controls are in German.
+Grill Studio builds on Matt Pocock’s [grilling](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling) and [domain-modeling](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/engineering/domain-modeling) skills. It adds a live preview so you can see how each answer affects the design.
+
+Open `pages/index.html` in your browser to explore three offline examples. Try requiring approval at the Repair Café, compare contrasting workout designs or see why open links and editor access conflict in a team. No account or installation is required. The full plugin includes the skill and the local preview server. For chat interviews only, see [Standalone skill](#standalone-skill). Ask questions in your preferred language. Switch between English and German in the toolbar. This changes the controls and leaves your content intact.
 
 ```text
 /plugin install grill-studio --marketplace Alexispap/grill-studio-skill
@@ -14,7 +18,7 @@ For the interactive version, install the plugin in Claude Code. It includes the 
 
 ## Try it
 
-Imagine a repair café. Can guests book a time slot immediately, or does the team need to approve each request? In the example above, hovering over **Das Team bestätigt** (the team confirms) changes the button from **Platz buchen** (book a slot) to **Anfrage senden** (send a request). You can see the effect before you click.
+Imagine a repair café. Can guests book a time slot immediately, or does the team need to approve each request? In the example above, previewing **The team approves** changes the button from **Book my spot** to **Send request**. You can see the effect before you click.
 
 You need [Claude Code](https://code.claude.com/docs/en/setup) with a signed-in account and [Node.js](https://nodejs.org/) 20 or later. Run the install command above in Claude Code. It uses [this repository as a plugin marketplace](https://code.claude.com/docs/en/plugins/install). Start a new session in the project where you want to save the plan, then try this prompt.
 
@@ -35,6 +39,16 @@ To try the plugin [for one session](https://code.claude.com/docs/en/plugins/crea
 claude --plugin-dir "/path/to/grill-studio"
 ```
 
+## Codex
+
+Download the [full release](https://github.com/Alexispap/grill-studio-skill/releases/latest/download/Grill-Studio.zip) and keep the extracted folder in a stable location. From the extracted `grill-studio` directory, register the local server with the Codex CLI.
+
+```sh
+codex mcp add grill-studio -- node "$PWD/dist/studio-server.js"
+```
+
+Install the skill below as well. If you already have Grill Studio, update your existing server and skill together and avoid duplicate registrations. Start a fresh Codex session in your project and ask it to use `$grill-studio` with your idea.
+
 ## Standalone skill
 
 For agents that support [Agent Skills](https://agentskills.io/), install the interview instructions with the [skills CLI](https://github.com/vercel-labs/skills) or extract the [standalone skill](https://github.com/Alexispap/grill-studio-skill/releases/latest/download/Grill-Studio-Skill.zip) into your agent's skills directory.
@@ -43,14 +57,16 @@ For agents that support [Agent Skills](https://agentskills.io/), install the int
 npx skills add Alexispap/grill-studio-skill --skill grill-studio
 ```
 
-Ask your agent to use Grill Studio to plan a product. In chat mode it explains how each answer would change your design. The browser, saved rounds and file exports require the full plugin above. Choose one installation method per client.
+Ask your agent to use Grill Studio to plan a product. In chat mode it explains how each answer would change your design. The interactive interview and file exports require the local server in the full release. Choose one installation method per client.
 
 ## Working in the studio
 
-- **Preview a choice.** Hover over an answer to see the proposed change. Click to choose it, write your own answer or select **Später** to come back to it.
-- **Explore the design.** Open **Gestaltung** to compare colors, type and spacing. Switch between phone and desktop views of the same draft.
-- **Revisit a decision.** Select an earlier decision in the outline. Any choices that depend on it are marked **Zu prüfen** for review.
-- **Finish the plan.** Select **Passt so** to save the final design. Building the app is a separate step.
+- **Move through a flow.** Select the screen name to jump to any step, or use the arrows beside it. The preview follows the current question. On smaller screens, **Questions** opens the decision list.
+- **Compare outcomes.** Hover over an answer or focus it to see the change. Choose **Side by side** for a direct comparison. Select an answer and confirm with **Use this answer**. You can also write your own answer.
+- **Pick a visual direction.** One choice combines color, theme, type, shape, surface treatment, spacing and tone. Keep the direction and request changes in your own words.
+- **Try the flow.** Use the controls inside the simulation to rehearse successful actions and exceptions. No messages or bookings are sent.
+- **Revisit a decision.** Undo and redo apply to the current round. Reopening an earlier decision flags dependent choices for review.
+- **Finish the plan.** Review the requirements, data model and acceptance checks in **Build plan** when available. Confirm the final draft to save the HTML and Markdown files. Building the app is a separate step.
 
 ## Saving and sharing
 
@@ -70,7 +86,7 @@ Confirmed answers survive a reload in the same tab if the browser allows session
 
 ## Credits and license
 
-Grill Studio by [Alexis Papathanassopoulos](https://github.com/Alexispap) is available under the [MIT license](LICENSE). The interview method and the approach to project terminology are based on [Matt Pocock's grilling and domain-modeling skills](https://github.com/mattpocock/skills/tree/d53cabc38325c1c0ac60ab59d357f51783200cf6). The original reference texts include [his MIT license](skills/grill-studio/references/LICENSE-mattpocock-skills.txt). See [third-party credits and licenses](THIRD_PARTY.md) for all bundled components.
+Grill Studio by [Alexis Papathanassopoulos](https://github.com/Alexispap) is available under the [MIT license](LICENSE). The interview method and the approach to project terminology are based on [Matt Pocock's grilling and domain-modeling skills](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb). The original reference texts include [his MIT license](skills/grill-studio/references/LICENSE-mattpocock-skills.txt). See [third-party credits and licenses](THIRD_PARTY.md) for all bundled components.
 
 ## Development
 

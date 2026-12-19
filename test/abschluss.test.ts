@@ -292,3 +292,19 @@ const passtSo = (url: string, runde: number) =>
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ runde }),
   });
+
+it('Studio 2 exportiert Übergabe und Testablauf in beide lokalen Formate',async()=>{
+  const s=await studio();
+  const {url,seite}=await bisZumAbschluss(s);
+  const final=structuredClone(abschlussrunde(4));
+  final.entwurf.uebergabe={anforderungen:['Beitritt mit Einladung'],datenmodell:['Team hat Mitglieder'],abnahme:['Wenn abgelaufen, dann ablehnen']};
+  final.entwurf.testlauf=[{aktion:'Einladen',ergebnis:'Einladung verschickt',sonderfaelle:[{fall:'Offline',ergebnis:'Eingabe behalten'}]}];
+  const result=s.abschluss(final);
+  while((await seite.naechsterZustand()).runde?.runde!==4);
+  expect((await passtSo(url,4)).status).toBe(204);
+  await result;
+  for(const file of ['blueprint.html','steckbrief.md']){
+    const content=await readFile(join(s.repo,'docs','blueprints','team-einladungen',file),'utf8');
+    for(const text of ['Team hat Mitglieder','Wenn abgelaufen, dann ablehnen','Eingabe behalten'])expect(content).toContain(text);
+  }
+});

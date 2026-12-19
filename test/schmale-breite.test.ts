@@ -32,7 +32,7 @@ it('Hochformat: Beschriftungen, Fragen und Skizze bleiben nach Verkleinern und N
     runde.entscheidungen[0]!.optionen[0]!.name = 'Etwas verloren?';
     const ergebnis = s.runde(runde);
     ergebnis.catch(() => {});
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     const name = seite.locator('.kachel.empfohlen > .name');
     const leiste = seite.locator('#seitenleiste');
     const knopf = seite.locator('#umschalter');
@@ -92,7 +92,7 @@ it('schmal schrumpft die Gliederung zur Punktleiste; Skizze bleibt das größte 
     const { url } = await s.oeffnen({ vorhaben, idee });
     const seite = await browser.newPage({ viewport: { width: 820, height: 900 } });
     seite.setDefaultTimeout(5_000);
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     const gliederung = seite.getByRole('navigation', { name: 'Entscheidungen' });
     const skizze = seite.locator('#skizze');
     const dock = seite.locator('#dock');

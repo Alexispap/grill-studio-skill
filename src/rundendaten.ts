@@ -3,7 +3,7 @@
 // Bäume aus Bausteinen (src/bausteine.ts) und Steckbrief-Zeilen, dazu die Gestaltung (src/gestaltung.ts), neue Begriffe
 // und ADRs, die Abschluss-Markierung.
 import { z } from 'zod';
-import { bausteineMit, imEntwurf } from '../seite/aenderung.js';
+import { bausteineMit, entwurfMit, imEntwurf } from '../seite/aenderung.js';
 import { alle, blattVon, entscheidungenAn, mitKennungen, ohnePlatz, textteile } from '../seite/bausteine.js';
 import { ASPEKTE, fensterDerScreens } from '../seite/gestaltungswerte.js';
 import { bausteinProbleme, passtUnter, wurzelbausteine, type Baustein, type BausteinEingabe, type Platz } from './bausteine.js';
@@ -45,8 +45,19 @@ const steckbriefZeile = z.object({
     .describe('ID der Entscheidung, die diese Zeile geformt hat; ohne steht die Zeile fest in Tusche'),
 });
 
+// Declarative only. No user-supplied scripts, markup, routes or external actions.
+const satz = z.string().trim().min(1).max(500);
+const testschritt = z.object({
+  aktion: satz, ergebnis: satz, fenster: satz.optional(), ziel: satz.optional(),
+  sonderfaelle: z.array(z.object({ fall: satz, ergebnis: satz, ziel: satz.optional() })).max(6).optional(),
+});
 const entwurf = z
   .object({
+    testlauf: z.array(testschritt.extend({entscheidung: satz.optional()})).max(32).optional()
+      .describe('Ablauf zum Durchspielen. Je Entscheidung maximal ein ersetzbarer Schritt. Sonderfälle wie leer, offline, belegt oder verweigert.'),
+    uebergabe: z.object({
+      anforderungen: z.array(satz).max(80), datenmodell: z.array(satz).max(80), abnahme: z.array(satz).max(80),
+    }).optional().describe('Nur in der Abschlussrunde. Bestätigte Anforderungen, Daten mit Beziehungen und prüfbare Wenn-dann-Kriterien ohne Rohantworten.'),
     blaetter: z.array(blatt).min(1).describe('Die Blätter, die zum Vorhaben passen, in der Reihenfolge der Tabs'),
     bausteine: wurzelbausteine.describe(
       'Die ganze Produktskizze als Bäume aus Bausteinen, ohne Positionen und Maße (die Seite ordnet an), aufgelöst mit den Antworten und ' +
@@ -59,6 +70,12 @@ const entwurf = z
     gestaltung: gestaltungSchema.optional(),
   })
   .superRefine((e, ctx) => {
+    const fenster=new Set(fensterDerScreens(e.bausteine).map(x=>x.fenster.id));
+    for (const step of e.testlauf??[]) for(const id of [step.fenster,step.ziel,...(step.sonderfaelle??[]).map(f=>f.ziel)]){
+      if(id&&!fenster.has(id))ctx.addIssue({code:'custom',path:['testlauf'],message:'Unbekanntes Fenster '+id});
+    }
+    if (doppelt((e.testlauf ?? []).flatMap(s => s.entscheidung ? [s.entscheidung] : [])))
+      ctx.addIssue({code:'custom',path:['testlauf'],message:'Doppelte Entscheidung im Testlauf'});
     if (doppelt(e.blaetter)) ctx.addIssue({ code: 'custom', path: ['blaetter'], message: 'Blätter sind doppelt genannt' });
     gestaltungPruefen(e, ctx);
     const mehrfach = doppelte(kennungen(e.bausteine));
@@ -155,6 +172,10 @@ const aenderung = z
 
 const option = z.object({
   key: z.string().min(1).describe('Kurzer Schlüssel der Option, eindeutig innerhalb der Entscheidung'),
+  probe: testschritt.optional().describe('Ersetzt im Testlauf den Schritt dieser Entscheidung'),
+  abwaegung: satz.optional().describe('Konkreter Vorteil und Preis dieser Wahl'),
+  konflikte: z.array(z.object({entscheidung:satz, option:satz, grund:satz})).max(12).optional()
+    .describe('Unvereinbare Wahl derselben Runde mit Begründung und Lösung'),
   name: z.string().min(1).describe('Nur der Name der Option, ohne Erklärung'),
   aenderung: aenderung
     .optional()
@@ -262,6 +283,15 @@ export const rundendatenSchema = z
     if (doppelt(r.entscheidungen.map((e) => e.id))) {
       ctx.addIssue({ code: 'custom', path: ['entscheidungen'], message: 'Entscheidungs-IDs sind nicht eindeutig' });
     }
+    if (!r.abschluss && r.entwurf.uebergabe) ctx.addIssue({code:'custom',path:['entwurf','uebergabe'],message:'Übergabe nur in der Abschlussrunde'});
+    const schritte = new Set(r.entwurf.testlauf?.map(s => s.entscheidung));
+    for (const e of r.entscheidungen) for (const o of e.optionen) {
+      if(o.probe && !schritte.has(e.id)) ctx.addIssue({code:'custom',path:['entscheidungen'],message:'Testschritt fehlt für '+e.id});
+      for (const c of o.konflikte ?? []) {
+        const ziel=r.entscheidungen.find(f=>f.id===c.entscheidung);
+        if(!ziel || ziel===e || !ziel.optionen.some(x=>x.key===c.option)) ctx.addIssue({code:'custom',path:['entscheidungen'],message:'Ungültiges Konfliktziel bei '+e.id});
+      }
+    }
     if (r.baum) baumPruefen(r.baum, r.entscheidungen, ctx);
     const bekannt = r.baum && new Set(r.baum.map((e) => e.id));
     /** Mit Entscheidungsbaum: Jeder Teil nennt eine Entscheidung daraus, sonst bliebe er ohne Namen am Rand. */
@@ -291,8 +321,16 @@ export const rundendatenSchema = z
         if (o.aenderung?.gestaltung && !r.entwurf.gestaltung) {
           ctx.addIssue({ code: 'custom', path: ['entscheidungen'], message: `Entscheidung ${e.id}, Option ${o.key}: aenderung.gestaltung braucht entwurf.gestaltung` });
         }
-        for (const problem of aenderungsprobleme(r.entwurf, o.aenderung, e.id)) {
+        const probleme=aenderungsprobleme(r.entwurf, o.aenderung, e.id);
+        for (const problem of probleme) {
           ctx.addIssue({ code: 'custom', path: ['entscheidungen'], message: `Entscheidung ${e.id}, Option ${o.key}: ${problem}` });
+        }
+        if (!probleme.length && o.probe) {
+          const variante=entwurfMit(r.entwurf,[{entscheidung:e,option:o.key}]);
+          const fenster=new Set(fensterDerScreens(variante.bausteine).map(x=>x.fenster.id));
+          for (const id of [o.probe.fenster,o.probe.ziel,...(o.probe.sonderfaelle??[]).map(f=>f.ziel)]) {
+            if(id&&!fenster.has(id))ctx.addIssue({code:'custom',path:['entscheidungen'],message: e.id+' / '+o.key+' – Unbekanntes Fenster '+id});
+          }
         }
         entscheidungenPruefen([...(o.aenderung?.neu ?? []), ...(o.aenderung?.geaendert ?? [])], ['entscheidungen'], `Entscheidung ${e.id}, Option ${o.key}: `);
       }
@@ -451,7 +489,16 @@ export function antwortenPruefen(daten: Rundendaten, antworten: Antwort[]): { an
   for (const e of daten.entscheidungen) {
     const a = gegeben.get(e.id);
     if (a === undefined) fehlend.push(e.id);
-    else geordnet.push(a);
+    else {
+      if ('option' in a) {
+        const o=e.optionen.find(x=>x.key===a.option);
+        for (const c of o?.konflikte ?? []) {
+          const andere=gegeben.get(c.entscheidung);
+          if(andere && 'option' in andere && andere.option===c.option)return {problem:c.grund};
+        }
+      }
+      geordnet.push(a);
+    }
   }
   return fehlend.length ? { problem: `Unbeantwortet: ${fehlend.join(', ')}` } : { antworten: geordnet };
 }

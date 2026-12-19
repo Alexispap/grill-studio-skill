@@ -38,7 +38,7 @@ async function werkstatt(breite: number) {
   seite.setDefaultTimeout(8_000);
   const fehler: string[] = [];
   seite.on('pageerror', (e) => fehler.push(e.message));
-  await seite.goto(url);
+  await seite.goto(url+'?view=storyboard&mode=direct');
   await seite.getByText('Runde 2 ·').waitFor();
   return { s, seite, fehler };
 }
@@ -322,7 +322,7 @@ it('öffnet einen Stand aus der Zeit vor dem Storyboard, ohne abzubrechen: ein H
     seite.setDefaultTimeout(8_000);
     const fehler: string[] = [];
     seite.on('pageerror', (e) => fehler.push(e.message));
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
 
     // Die alte Skizze mit Koordinaten zeichnet niemand mehr; Blätter, Gliederung und Steckbrief sind da.
     await seite.getByText('Diese Skizze stammt aus einer älteren Fassung. Sie erscheint mit der nächsten Runde neu.').waitFor();

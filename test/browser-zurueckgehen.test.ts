@@ -35,7 +35,7 @@ it('Zurückgehen: wieder öffnen in Gliederung und Skizze, Zu prüfen in Ocker m
     const { url } = await s.oeffnen({ vorhaben, idee });
     const seite = await browser.newPage();
     seite.setDefaultTimeout(5_000);
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     const verbindung = await seiteVerbinden(url);
     const gliederung = seite.getByRole('navigation', { name: 'Entscheidungen' });
     const eintrag = (kurz: string) => gliederung.getByRole('listitem').filter({ hasText: kurz });

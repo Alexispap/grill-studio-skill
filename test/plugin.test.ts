@@ -139,9 +139,9 @@ it('der Skill nennt Claude das Vokabular der Gestaltung mit genau den Werten, di
   const genannt = [...vokabular.matchAll(/^- `([a-z]+)`: ([^.]*)\./gm)].map(([, aspekt, werte]) => [aspekt, [...(werte ?? '').matchAll(/`([a-z]+)`/g)].map((m) => m[1])]);
   const fest: Record<string, readonly string[]> = GESTALTUNGSWERTE;
   expect(genannt).toEqual(ASPEKTE.map((aspekt) => [aspekt, [...(fest[aspekt] ?? [])]]));
-  // Das Blatt gibt es nur für Vorhaben mit Oberfläche, und die Stimmung kommt zuerst.
+  // Das Blatt gibt es nur für Vorhaben mit Oberfläche, und die Gestaltung wird gemeinsam gewählt.
   expect(abschnitt).toContain('Ein Vorhaben ohne Blatt `screens` hat keine Gestaltung');
-  expect(abschnitt.indexOf('**Stimmung**')).toBeLessThan(abschnitt.indexOf('**Ton**'));
+  expect(abschnitt).toContain('genau eine gemeinsame Entscheidung');
 });
 
 it.skipIf(process.platform === 'win32')('öffnet die Seite mit dem Standardbrowser-Befehl des Systems', { timeout: 30_000 }, async () => {
@@ -184,7 +184,7 @@ it('legt den Stand im Projektordner ab, den Claude Code in CLAUDE_PROJECT_DIR ne
 it('liefert die Referenzen für die Fragerunden mit den Urheberhinweisen mit', () => {
   const skill = lesen('skills/grill-studio/SKILL.md');
   const pfad = 'skills/grill-studio/references/';
-  for (const datei of ['grilling.md', 'domain-modeling.md', 'CONTEXT-FORMAT.md', 'ADR-FORMAT.md']) {
+  for (const datei of ['grilling.md', 'domain-modeling.md', 'GLOSSARY-FORMAT.md', 'ADR-FORMAT.md']) {
     expect(skill).toContain('references/' + datei);
     expect(lesen(pfad + datei).length).toBeGreaterThan(0);
   }

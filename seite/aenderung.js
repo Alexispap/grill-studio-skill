@@ -37,17 +37,21 @@ export function zeigbar(e, option) {
  * @returns {Entwurf}
  */
 export function entwurfMit(entwurf, gewaehlt) {
-  let { bausteine, steckbrief, gestaltung } = entwurf;
+  let { bausteine, steckbrief, gestaltung, testlauf } = entwurf;
   for (const { entscheidung, option } of gewaehlt) {
-    const aenderung = entscheidung.optionen.find((o) => o.key === option)?.aenderung;
+    const auswahl = entscheidung.optionen.find((o) => o.key === option);
+    const aenderung = auswahl?.aenderung;
+    const probe = auswahl?.probe;
+    if (probe && testlauf) testlauf = testlauf.map(step => step.entscheidung === entscheidung.id ? {...probe, entscheidung:entscheidung.id} : step);
     if (!aenderung) continue;
     const gegenstandslos = new Set(aenderung.gegenstandslos ?? []);
+    if (gegenstandslos.size) testlauf = testlauf?.filter(s => !s.entscheidung || !gegenstandslos.has(s.entscheidung));
     const faelltWeg = geformtVon(gegenstandslos);
     bausteine = bausteineMit(ohneEntscheidungen(bausteine, gegenstandslos), entscheidung.id, aenderung);
     steckbrief = steckbriefMit(steckbrief.filter((zeile) => !faelltWeg(zeile)), entscheidung.id, aenderung.steckbrief);
     if (gestaltung && aenderung.gestaltung) gestaltung = gestaltungMit(gestaltung, aenderung.gestaltung);
   }
-  return { ...entwurf, bausteine, steckbrief, ...(gestaltung && { gestaltung }) };
+  return { ...entwurf, bausteine, steckbrief, ...(testlauf && {testlauf}), ...(gestaltung && { gestaltung }) };
 }
 
 /**

@@ -43,7 +43,7 @@ it('ein Klick auf eine Kachel kommt als Antwort aus studio_round zurück', { tim
     seite.on('request', (anfrage) => {
       if (!anfrage.url().startsWith(url)) fremd.push(anfrage.url());
     });
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     const ergebnis = s.runde(runde1);
     const kachel = (name: string) => seite.getByRole('button', { name, exact: false });
     const frage = (text: string) => seite.getByRole('heading', { level: 2, name: text, exact: true }).waitFor();
@@ -82,7 +82,7 @@ it('ein Klick auf eine Kachel kommt als Antwort aus studio_round zurück', { tim
       await document.fonts.ready;
       return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, ''));
     });
-    expect(new Set(geladen)).toEqual(new Set(['Fraunces', 'Inter', 'JetBrains Mono', 'Caveat']));
+    expect(new Set(geladen)).toEqual(new Set(['Fraunces', 'Inter', 'JetBrains Mono']));
     expect(fremd).toEqual([]);
   } finally {
     await s.schliessen();
@@ -100,7 +100,7 @@ it('nur die laufende Runde behält beim Neuladen die bisherigen Antworten', { ti
     const abbruch = new AbortController();
     const erste = s.runde(runde1, { signal: abbruch.signal });
     erste.catch(() => {});
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     await kachel('Alle Mitglieder').click();
     await frage('Wie kommt die Einladung an?');
     await seite.reload();
@@ -114,7 +114,7 @@ it('nur die laufende Runde behält beim Neuladen die bisherigen Antworten', { ti
     await expect(erste).rejects.toThrow();
     const zweite = s.runde(runde1);
     zweite.catch(() => {});
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     await frage('Wer darf einladen?');
     expect(await kachel('Alle Mitglieder').getAttribute('aria-pressed')).toBe('false');
     await kachel('Eigene Antwort').click();
@@ -145,7 +145,7 @@ it('die Fragekarte lässt sich mit Mehr, Tastatur, eigener Antwort und Später b
     const { url } = await s.oeffnen({ vorhaben, idee });
     const seite = await browser.newPage();
     seite.setDefaultTimeout(5_000);
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     const ergebnis = s.runde(runde1);
     ergebnis.catch(() => {}); // scheitert ein Schritt vorher, bricht das Schließen die Runde ab
     const frage = (text: string) => seite.getByRole('heading', { level: 2, name: text, exact: true }).waitFor();
@@ -164,9 +164,13 @@ it('die Fragekarte lässt sich mit Mehr, Tastatur, eigener Antwort und Später b
         [taste, dann] as const,
       );
 
-    // Optionen zeigen nur Ziffer, Namen und an der Empfehlung deren Markierung.
+    // Neben dem Namen zeigt jede Option das konkret veränderte Feld der Vorschau.
     await frage('Wer darf einladen?');
-    expect(await optionen.allTextContents()).toEqual(['1Nur AdminsEmpfehlung', '2Alle Mitglieder', '3Alle, Admin gibt frei']);
+    expect(await optionen.allTextContents()).toEqual([
+      '1Nur AdminsEinladen: nur AdminsEmpfehlung',
+      '2Alle MitgliederEinladen: alle',
+      '3Alle, Admin gibt freiVorschlagen',
+    ]);
 
     // „Mehr“ klappt Hintergrund und Begründung auf, ohne Rückfrage bei Claude.
     const mehr = seite.getByText(werLaedtEin.mehr);
@@ -272,7 +276,7 @@ it('die Seitenleiste zeigt Steckbrief, Begriffe und ADRs und lässt sich ein- un
     const { url } = await s.oeffnen({ vorhaben, idee });
     const seite = await browser.newPage();
     seite.setDefaultTimeout(5_000);
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     const leiste = seite.getByRole('complementary', { name: 'Seitenleiste' });
     const tabs = leiste.getByRole('tab');
     const frage = (text: string) => seite.getByRole('heading', { level: 2, name: text, exact: true }).waitFor();
@@ -383,7 +387,7 @@ it('Gliederung und Verknüpfung: Zustände, Hervorhebung in beide Richtungen, To
     const { url } = await s.oeffnen({ vorhaben, idee });
     const seite = await browser.newPage();
     seite.setDefaultTimeout(5_000);
-    await seite.goto(url);
+    await seite.goto(url+'?view=storyboard&mode=direct');
     const gliederung = seite.getByRole('navigation', { name: 'Entscheidungen' });
     const leiste = seite.getByRole('complementary', { name: 'Seitenleiste' });
     const eintrag = (kurz: string) => gliederung.getByRole('listitem').filter({ hasText: kurz });
@@ -491,7 +495,7 @@ describe('Produktskizze', () => {
       const { url } = await s.oeffnen({ vorhaben, idee });
       const seite = await browser.newPage();
       seite.setDefaultTimeout(5_000);
-      await seite.goto(url);
+      await seite.goto(url+'?view=storyboard&mode=direct');
       const { baustein, blatt } = skizze(seite);
       void s.runde(runde1).catch(() => {});
       await frage(seite, 'Wer darf einladen?');
@@ -538,7 +542,7 @@ describe('Produktskizze', () => {
       const { url } = await s.oeffnen({ vorhaben, idee });
       const seite = await browser.newPage();
       seite.setDefaultTimeout(5_000);
-      await seite.goto(url);
+      await seite.goto(url+'?view=storyboard&mode=direct');
       const { darstellung, notiz } = skizze(seite);
       const ergebnis = s.runde(runde1);
       await frage(seite, 'Wer darf einladen?');
@@ -592,7 +596,7 @@ describe('Produktskizze', () => {
       const { url } = await s.oeffnen({ vorhaben, idee });
       const seite = await browser.newPage();
       seite.setDefaultTimeout(5_000);
-      await seite.goto(url);
+      await seite.goto(url+'?view=storyboard&mode=direct');
       const { baustein, darstellung } = skizze(seite);
       const tab = (name: string) => seite.getByRole('tablist', { name: 'Blätter' }).getByRole('tab', { name });
       const leiste = seite.getByRole('complementary', { name: 'Seitenleiste' });
@@ -714,7 +718,7 @@ describe('Abschluss', () => {
 
       const seite = await browser.newPage();
       seite.setDefaultTimeout(5_000);
-      await seite.goto(url);
+      await seite.goto(url+'?view=storyboard&mode=direct');
       let abschluss = s.abschluss(abschlussrunde(4));
       await seite.getByRole('heading', { name: 'Alles entschieden' }).waitFor();
       expect(await seite.getByText('7 Entscheidungen · 1 Offene Frage').count()).toBe(1);
@@ -747,7 +751,7 @@ describe('Abschluss', () => {
       // blueprint.html als Datei: nur ansehen, nichts lädt nach.
       const datei = await browser.newPage();
       datei.setDefaultTimeout(5_000);
-      const dateiUrl = pathToFileURL(join(s.repo, 'docs', 'blueprints', 'team-einladungen', 'blueprint.html')).href;
+      const dateiUrl = pathToFileURL(join(s.repo, 'docs', 'blueprints', 'team-einladungen', 'blueprint.html')).href+'?view=storyboard';
       const nachgeladen: string[] = [];
       const fehler: string[] = [];
       datei.on('request', (anfrage) => {
@@ -782,4 +786,96 @@ describe('Abschluss', () => {
       await s.schliessen();
     }
   });
+});
+
+it('English comparison previews without posting and keeps chosen answers across language changes', { timeout: 45000 }, async () => {
+  const s = await studioStarten();
+  const page = await browser.newPage({viewport:{width:1024,height:820}});
+  try {
+    page.setDefaultTimeout(6500);
+    const { url } = await s.oeffnen({ vorhaben, idee });
+    const submissions: string[] = [];
+    page.on('request', request => { if (request.method() === 'POST') submissions.push(request.url()); });
+    await page.goto(url + '?lang=en&mode=direct');
+    const ergebnis = s.runde(runde1);
+    await page.getByText('Compare',{exact:true}).click();
+    const custom = page.getByRole('button', {name:'Custom answer'});
+    await custom.click();
+    await page.getByRole('textbox').fill('Only on weekends');
+    await page.locator('[data-option=admins]').click();
+    await custom.click();
+    expect(await page.getByRole('textbox').inputValue()).toBe('Only on weekends');
+    await page.locator('[data-option=approve]').click();
+    await page.waitForTimeout(360);
+    expect(submissions).toEqual([]);
+    await page.getByText('Use this answer').click();
+    await page.getByText('Wie kommt die Einladung an?',{exact:true}).waitFor();
+    await page.locator('#sprache').click();
+    await page.getByText('Zurück',{exact:true}).click();
+    expect(await page.locator('[data-option=approve]').getAttribute('aria-pressed')).toBe('true');
+    await page.locator('#sprache').click();
+    await page.getByText('Compare',{exact:true}).click();
+    await page.locator('[data-option=admins]').click();
+    await page.locator('[data-option=code]').click();
+    await page.locator('[data-option=board]').click();
+    expect((await ergebnis).antworten.map(a=>a.entscheidung)).toEqual(['d1','d2','d5']);
+    expect(submissions).toHaveLength(1);
+  } finally {
+    await page.close();
+    await s.schliessen();
+  }
+});
+
+it('Studio 2 compares real options, rehearses a failure and restores local choices', {timeout:60000},async()=>{
+  const s=await studioStarten();
+  const page=await browser.newPage({viewport:{width:1280,height:840}});
+  try{
+    page.setDefaultTimeout(12000);
+    const {url}=await s.oeffnen({vorhaben,idee});
+    const data=structuredClone(runde1);
+    data.entwurf.testlauf=[
+      {entscheidung:'d1',fenster:'s1',aktion:'Einladen',ziel:'s2',ergebnis:'Formular geöffnet',sonderfaelle:[{fall:'Gerät offline',ergebnis:'Entwurf bleibt hier'}]},
+      {entscheidung:'d2',fenster:'s2',aktion:'Einladung senden',ziel:'s3',ergebnis:'Eingeladen'}
+    ];
+    await page.goto(url);
+    const result=s.runde(data);
+    result.catch(()=>{});
+    const picker=page.locator('.screen-choice select');
+    await picker.waitFor({state:'attached'});
+    expect(await page.locator('.back-screen').isDisabled()).toBe(true);
+    await page.locator('.next-screen').click();
+    await page.locator('.product [data-window=s2]').waitFor();
+    await picker.selectOption('2');
+    await page.locator('.product [data-window=s3]').waitFor();
+    await page.locator('.back-screen').click();
+    await page.locator('.product [data-window=s2]').waitFor();
+    await picker.selectOption('0');
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('.question-jump').click();
+    await page.locator('.question-list').waitFor();
+    await page.keyboard.press('Escape');
+    await page.setViewportSize({width:1280,height:840});
+    await page.locator('.variants').click();
+    expect(await page.locator('.alternatives article').count()).toBe(data.entscheidungen[0]!.optionen.length);
+    await page.locator('.alternatives article:first-child .primary').click();
+    await page.locator('.try-flow').click();
+    await page.getByText('Gerät offline').click();
+    await page.getByText('Entwurf bleibt hier').waitFor();
+    await page.locator('.play-actions .primary').click();
+    await page.locator('.probe [data-window=s1] .k-button').first().click();
+    await page.locator('.probe [data-window=s2] [data-baustein=s2b]').click();
+    await page.locator('.probe [data-window=s3]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('.bestaetigen').click();
+    await page.locator('[data-option=code]').waitFor();
+    await page.locator('.product [data-window=s2]').waitFor();
+    await page.getByRole('button',{name:'Rückgängig'}).click();
+    await page.locator('[data-option=approve]').waitFor();
+    await page.getByRole('button',{name:'Wiederholen'}).click();
+    await page.locator('[data-option=code]').click();
+    await page.locator('.bestaetigen').click();
+    await page.locator('[data-option=board]').click();
+    await page.locator('.bestaetigen').click();
+    expect((await result).antworten).toHaveLength(3);
+  }finally{await page.close();await s.schliessen()}
 });

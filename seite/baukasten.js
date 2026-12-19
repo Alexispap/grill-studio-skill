@@ -1,4 +1,5 @@
 // @ts-check
+import { t } from './sprache.js';
 // Der Zeichen-Baukasten (ADR 0002 und 0004): baut aus jedem Baustein der Produktskizze ein Stück der Seite. Kein
 // Baustein hat Koordinaten; Flex und Grid in skizze.css ordnen an, Texte brechen um. Jeder Typ aus src/bausteine.ts hat
 // hier seine Zeichnung. Schritte, Stufen und Regionen, also den Aufbau der Blätter, setzt skizze.js.
@@ -105,7 +106,7 @@ function monatsblatt(monat, gewaehlt) {
     'div',
     'k-monat',
     e('div', 'k-monatskopf', symbol('zurueck'), T(monat.titel, 'k-monatsname'), symbol('weiter')),
-    e('div', 'k-monatsraster', WOCHENTAGE.map((name) => e('span', 'wochentag', name)), tage),
+    e('div', 'k-monatsraster', wochenNamen().map((name) => e('span', 'wochentag', name)), tage),
   );
 }
 
@@ -220,7 +221,7 @@ const ZEICHNUNGEN = {
     return b.beschriftung || liste ? e('div', 'k-feld', b.beschriftung ? stueck(T(b.beschriftung, 'k-beschriftung')) : null, eingabe, liste) : eingabe;
   },
   datumswahl(b) {
-    const monat = monatsraster(b.monat ?? '');
+    const monat = kalenderMonat(b.monat ?? '');
     const eingabe = stueck(
       e('div', 'k-eingabe', symbol('kalender'), T(b.tag ? `${b.tag}. ${monat.titel}` : (b.platzhalter ?? monat.titel), b.tag ? '' : 'platzhalter')),
     );
@@ -499,13 +500,13 @@ const ZEICHNUNGEN = {
       e(
         'figure',
         `k-grafik format-${b.format ?? 'quer'}`,
-        e('div', 'k-grafikrahmen', grafikZeichnen(b.zeichnung, klartext(b.text) || 'Grafik')),
+        e('div', 'k-grafikrahmen', grafikZeichnen(b.zeichnung, klartext(b.text) || t('Grafik'))),
         b.text ? e('figcaption', 't k-meta', klartext(b.text)) : null,
       ),
     ),
 
   kalender(b, w) {
-    const monat = monatsraster(b.monat ?? '');
+    const monat = kalenderMonat(b.monat ?? '');
     const termine = b.kinder ?? [];
     // Leere Felder vor dem Ersten und nach dem Letzten füllen die Wochen auf, damit das Raster geschlossen ist.
     const leer = (/** @type {number} */ anzahl) => Array.from({ length: anzahl }, () => e('div', 'k-tag leer'));
@@ -515,7 +516,7 @@ const ZEICHNUNGEN = {
       return e(
         'div',
         ['k-tag', seine.length ? 'belegt' : '', tag === b.tag ? 'heute' : ''].filter(Boolean).join(' '),
-        e('span', 'k-tagkopf', e('b', 'k-tagzahl', String(tag)), e('i', 'k-wochentag', WOCHENTAGE[(monat.versatz + i) % 7] ?? '')),
+        e('span', 'k-tagkopf', e('b', 'k-tagzahl', String(tag)), e('i', 'k-wochentag', wochenNamen()[(monat.versatz + i) % 7] ?? '')),
         seine.length ? e('div', 'k-termine', w.kinder(seine)) : null,
       );
     });
@@ -523,7 +524,7 @@ const ZEICHNUNGEN = {
       'div',
       'k-kalender',
       stueck(e('div', 'k-kalenderkopf', T(monat.titel, 'k-h3'), e('span', 'k-blaettern', symbol('zurueck'), symbol('weiter')))),
-      e('div', 'k-wochentage', WOCHENTAGE.map((name) => e('span', '', name))),
+      e('div', 'k-wochentage', wochenNamen().map((name) => e('span', '', name))),
       e('div', 'k-tage', leer(monat.versatz), zellen, leer((7 - ((monat.versatz + monat.tage) % 7)) % 7)),
     );
   },
@@ -706,4 +707,16 @@ export function auszeichnen(el, teil, geerbt, weise) {
     el.classList.add('nachziehen');
     el.style.setProperty('--verzoegerung', `${verzoegerung}ms`);
   }
+}
+
+function wochenNamen() {
+  return document.documentElement.lang === 'en' ? ['Mo','Tu','We','Th','Fr','Sa','Su'] : WOCHENTAGE;
+}
+/** @param {string} monat */
+function kalenderMonat(monat) {
+  const raster = monatsraster(monat);
+  if (document.documentElement.lang !== 'en') return raster;
+  const date = new Date(monat + '-01T00:00:00Z');
+  if (Number.isFinite(date.getTime())) raster.titel = date.toLocaleString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'});
+  return raster;
 }

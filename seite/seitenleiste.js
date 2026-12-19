@@ -1,4 +1,5 @@
 // @ts-check
+import { t } from './sprache.js';
 // Seitenleiste: Steckbrief, Begriffe und ADRs als Tabs; der Knopf „Steckbrief“ im Kopf klappt sie ein und aus.
 // Der Steckbrief folgt derselben Bleistift-Tusche-Logik wie die Produktskizze: Die Darstellung einer Zeile richtet sich
 // nach ihrer Entscheidung (studio.js), eine Zeile ohne Entscheidung steht fest in Tusche. Während einer Vorschau tragen
@@ -29,7 +30,7 @@ import { h } from './element.js';
  */
 
 /** Wie der Steckbrief eine eigene Antwort zeigt, solange Claude sie nicht eingezeichnet hat. @param {string} text */
-export const alsEigeneAntwort = (text) => `Eigene Antwort: ${text}`;
+export const alsEigeneAntwort = (text) => `${t('Eigene Antwort')}: ${text}`;
 
 /** Überschrift des Abschnitts, den das Studio aus den zweimal zurückgestellten Entscheidungen ergänzt. */
 const OFFENE_FRAGEN = 'Offene Fragen';
@@ -46,8 +47,8 @@ export function seitenleisteZeigen(orte, was) {
 
   /** @type {Record<Tab, { name: string, anzahl: number | null, inhalt: () => (Node | null)[] }>} */
   const tabs = {
-    steckbrief: { name: 'Steckbrief', anzahl: null, inhalt: () => steckbrief(was) },
-    begriffe: { name: 'Begriffe', anzahl: was.begriffe.length, inhalt: () => begriffe(was.begriffe) },
+    steckbrief: { name: t('Steckbrief'), anzahl: null, inhalt: () => steckbrief(was) },
+    begriffe: { name: t('Begriffe'), anzahl: was.begriffe.length, inhalt: () => begriffe(was.begriffe) },
     adrs: { name: 'ADRs', anzahl: was.adrs.length, inhalt: () => adrs(was.adrs) },
   };
   const reihe = /** @type {Tab[]} */ (Object.keys(tabs));
@@ -99,7 +100,7 @@ function geruest(leiste) {
   const inhalt = /** @type {HTMLElement | null} */ (leiste.querySelector('[role=tabpanel]'));
   if (tabliste && inhalt) return { tabliste, inhalt };
   const neu = {
-    tabliste: h('div', { role: 'tablist', class: 'leiste-tabs', 'aria-label': 'Seitenleiste' }),
+    tabliste: h('div', { role: 'tablist', class: 'leiste-tabs', 'aria-label': t('Seitenleiste') }),
     inhalt: h('div', { role: 'tabpanel', id: 'leiste-inhalt', class: 'leiste-inhalt' }),
   };
   leiste.replaceChildren(h('div', { class: 'leiste-innen' }, neu.tabliste, neu.inhalt));
@@ -128,7 +129,7 @@ function steckbrief({ vorhaben, idee, steckbrief, offeneFragen, darstellung, eig
     abschnitte.set(zeile.abschnitt, zeilen);
   }
   const offene = offeneFragen.map((o) => h('li', { 'data-darstellung': 'offene-frage', 'data-entscheidung': o.entscheidung }, o.frage));
-  if (offene.length) abschnitte.set(OFFENE_FRAGEN, offene);
+  if (offene.length) abschnitte.set(t(OFFENE_FRAGEN), offene);
   return [
     h('p', { class: 'leiste-titel' }, vorhaben),
     idee ? h('p', { class: 'leiste-idee' }, idee) : null,
@@ -148,4 +149,4 @@ function adrs(liste) {
   return [h('ol', { class: 'adrs' }, ...liste.map((a) => h('li', {}, h('code', {}, a.nummer), h('span', {}, a.titel))))];
 }
 
-const leer = () => h('p', { class: 'leer' }, 'Noch keine');
+const leer = () => h('p', { class: 'leer' }, t('Noch keine'));
