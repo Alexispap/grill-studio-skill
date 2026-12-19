@@ -1,0 +1,28 @@
+{
+  "name": "grill-studio",
+  "version": "2.1.0",
+  "description": "Plane eine App mit Fragekarten. Schon vor der Auswahl siehst du, wie jede Antwort den Entwurf verändert.",
+  "author": {
+    "name": "Alexis Papathanassopoulos"
+  },
+  "keywords": [
+    "agent-skills",
+    "grilling",
+    "prototyping",
+    "product-design",
+    "mcp"
+  ],
+  "mcpServers": {
+    "grill-studio": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/dist/studio-server.js"
+      ]
+    }
+  },
+  "license": "MIT",
+  "network": {
+    "hosts": []
+  },
+  "repository": "https://github.com/Alexispap/grill-studio-skill"
+}

@@ -1,0 +1,579 @@
+/* Grundfläche nach Variante B des Prototyps („Handskizze“): warmes Zeichenpapier mit Punktraster,
+   Fragen in Fraunces, Oberfläche in Inter, Beschriftungen in JetBrains Mono, Bleistift in Caveat.
+   Die Produktskizze in der Mitte steht in skizze.css. */
+:root{
+  --papier:#f4efe4;--raster:rgba(90,70,40,.16);
+  --tusche:#1d1c22;--bleistift:#867f6f;--gewaehlt:#4b4535;--bestand:#c9c1af;--rotstift:#c4421a;--ocker:#b07a12;
+  --flaeche:#fbf8f1;--flaeche2:#f0eadd;--linie:rgba(40,30,10,.13);--text:#211f1a;--leise:#7a7365;
+  --wahl-grund:#1d1c22;--wahl-text:#fbf8f1;--schatten:40,30,10;
+  --f-ui:'Inter',system-ui,sans-serif;--f-mono:'JetBrains Mono',ui-monospace,monospace;
+  --f-frage:'Fraunces',Georgia,serif;
+  color-scheme:light dark;
+}
+/* Dark Mode folgt der Systemeinstellung: die Formen bleiben, die Farben kommen aus Variante C des Prototyps
+   („Cyanotypie“): tiefes Tintenblau als Papier, helle Tinte, Bleistift in gedecktem Blaugrau. Rotstift und Ocker
+   sind aufgehellt, damit sie auf dem dunklen Grund lesbar bleiben und sich voneinander abheben. Die Farben der
+   Produktskizze je Darstellung stehen in skizze.css. */
+@media (prefers-color-scheme:dark){
+  :root{
+    --papier:#0e2a5a;--raster:rgba(190,215,255,.11);
+    --tusche:#f6f8ff;--bleistift:#93a7ce;--gewaehlt:#cdd9f2;--bestand:#4f699d;--rotstift:#ff8f6b;--ocker:#f0c350;
+    --flaeche:#0a2149;--flaeche2:#153568;--linie:rgba(200,220,255,.15);--text:#eef3ff;--leise:#a7b6d7;
+    --wahl-grund:#f6f8ff;--wahl-text:#0e2a5a;--schatten:0,5,22;
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--f-ui);color:var(--text);background:var(--flaeche);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh}
+
+/* Kopf: Marke, Vorhaben, die Blätter der Produktskizze als Tabs */
+.kopf{display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:1px solid var(--linie);min-width:0;min-height:52px}
+.marke{display:flex;align-items:center;gap:8px;font:500 14px var(--f-mono);white-space:nowrap}
+.vorhaben{color:var(--leise);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blaetter{display:flex;gap:2px;align-self:stretch}
+.blaetter button{appearance:none;position:relative;background:none;border:none;padding:0 10px;font-size:13px;color:var(--leise);cursor:pointer}
+.blaetter button:hover{color:var(--text)}
+.blaetter button[aria-selected=true]{color:var(--text);box-shadow:inset 0 -2px 0 var(--tusche)}
+.blaetter button:focus-visible{outline:2px solid var(--tusche);outline-offset:-2px}
+.blaetter button[data-vorschau]::after{content:'';position:absolute;top:14px;right:2px;width:6px;height:6px;border-radius:50%;background:var(--rotstift)}
+@media (max-width:640px){
+  .kopf{flex-wrap:wrap;gap:2px 10px;padding:7px 12px}
+  .kopf:has(.blaetter:not(:empty)){padding-bottom:0}
+  .vorhaben{flex:1;min-width:0}
+  .blaetter{order:1;flex-basis:100%}
+  .blaetter:empty{display:none}
+  .blaetter button{flex:1;padding:9px 4px}
+}
+
+/* Bühne: Papier mit Gliederung links und Produktskizze, rechts die ausziehbare Seitenleiste.
+   Leere Bereiche nehmen keinen Platz ein, bis ihre Tickets sie füllen. */
+.buehne{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0}
+.papier{display:grid;grid-template-columns:auto minmax(0,1fr);min-height:0;min-width:0;overflow:hidden;
+  background-color:var(--papier);background-image:radial-gradient(var(--raster) 1.1px,transparent 1.4px);background-size:18px 18px}
+.gliederung{grid-column:1;width:230px;border-right:1px solid var(--linie);padding:16px 12px;overflow:auto;
+  background:color-mix(in srgb,var(--flaeche) 70%,transparent)}
+
+/* Die Produktskizze selbst (Storyboard, Zeitleiste, Bausteine, Leitlinien, Legende) steht in skizze.css. */
+/* Verknüpfung: Ein Klick auf eine Entscheidung oder eines ihrer Teile springt zur Fragekarte, öffnet Entschiedenes wieder
+   oder sagt, worauf ein Teil wartet. */
+[data-anklickbar]{cursor:pointer}
+.gliederung:empty{display:none}
+
+/* Seitenleiste: klappt in der Breite auf und zu; eingeklappt ist sie unsichtbar und nicht erreichbar. */
+.umschalter{margin-left:auto;appearance:none;background:none;border:1px solid var(--linie);border-radius:8px;
+  padding:6px 10px;font-size:13px;color:var(--leise);cursor:pointer;white-space:nowrap}
+.umschalter:hover,.umschalter[aria-expanded=true]{color:var(--text)}
+.umschalter[aria-expanded=true]{background:var(--papier)}
+.umschalter:focus-visible{outline:2px solid var(--tusche);outline-offset:2px}
+.seitenleiste{width:0;min-height:0;overflow:hidden;visibility:hidden;border-left:1px solid var(--linie);background:var(--flaeche);
+  transition:width .25s ease,visibility 0s .25s}
+.seitenleiste.offen{width:330px;visibility:visible;transition:width .25s ease}
+.leiste-innen{width:330px;height:100%;display:flex;flex-direction:column}
+.leiste-tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--linie)}
+.leiste-tabs button{appearance:none;background:none;border:none;padding:13px 8px 11px;font-size:13px;color:var(--leise);cursor:pointer}
+.leiste-tabs button:hover{color:var(--text)}
+.leiste-tabs button[aria-selected=true]{color:var(--text);box-shadow:inset 0 -2px 0 var(--tusche)}
+.leiste-tabs button:focus-visible{outline:2px solid var(--tusche);outline-offset:-2px}
+.leiste-tabs .anzahl{font:11px var(--f-mono);opacity:.7}
+.leiste-inhalt{flex:1;overflow:auto;padding:14px 18px 24px}
+.leiste-titel{font:500 17px var(--f-frage);margin:2px 0}
+.leiste-idee{font-size:13px;color:var(--leise);margin:0 0 6px;line-height:1.45}
+.leer{font-size:13px;color:var(--leise);margin:0}
+
+.abschnitt h3{font:550 12px/1.35 var(--f-ui);color:var(--leise);margin:16px 0 7px}
+.abschnitt ul{list-style:none;margin:0;padding:0}
+.abschnitt li{overflow-wrap:anywhere}
+.app .abschnitt li:is([data-darstellung=offene-frage],[data-darstellung=zu-pruefen]){color:var(--ocker)}
+.abschnitt li[data-darstellung=faellt-weg]{opacity:.5;text-decoration:line-through}
+
+/* Begriffe und ADRs */
+.begriffe{margin:0}
+.begriffe div{margin:0 0 14px}
+.begriffe dt{font-weight:500;font-size:14px}
+.begriffe dd{margin:0;font-size:13px;color:var(--leise);line-height:1.45}
+.adrs{list-style:none;margin:0;padding:0}
+.adrs li{display:flex;gap:10px;font-size:13.5px;margin:0 0 10px;line-height:1.4}
+.adrs code{font:12px var(--f-mono);color:var(--leise);padding-top:1px}
+
+/* Schmal legt sich die Seitenleiste über die Skizze, statt ihr die Breite zu nehmen. */
+@media (max-width:1000px){
+  .buehne{position:relative}
+  .seitenleiste{position:absolute;top:0;right:0;bottom:0;z-index:5;max-width:100%}
+  .seitenleiste.offen{box-shadow:-10px 0 30px rgba(var(--schatten),.12)}
+  .leiste-innen{max-width:100vw}
+}
+
+/* Gliederung (Variante B): je Entscheidung eine Zeile, eingerückt nach Tiefe, Zustand als Symbol. Offen, zurückgestellt
+   und Offene Frage in Handschrift; entschieden und an der Frontier in Druckschrift; die aktuelle Frage mit Rotstift-Kante. */
+.gliederung-kopf{display:flex;justify-content:space-between;font:11px var(--f-mono);color:var(--leise);padding:0 8px}
+.gliederung ol{list-style:none;margin:8px 0 0;padding:0}
+.gliederung li{border-radius:7px;color:var(--leise)}
+.gliederung li>*{display:flex;align-items:center;gap:9px;width:100%;padding:5px 8px 5px calc(8px + var(--tiefe,0) * 16px);
+  font-size:13.5px;text-align:left;border-radius:7px}
+.gliederung button{appearance:none;background:none;border:none;color:inherit;cursor:pointer}
+.gliederung button:focus-visible{outline:2px solid var(--tusche);outline-offset:-2px}
+.gliederung li:hover,.gliederung li[data-hervorgehoben]{background:var(--flaeche2)}
+.gliederung li[aria-current=true]{background:var(--flaeche2);box-shadow:inset 2px 0 0 var(--rotstift)}
+.gliederung li[data-zustand=entschieden],.gliederung li[data-zustand=anDerFrontier]{color:var(--text)}
+.gliederung li[data-zustand=anDerFrontier]{font-weight:500}
+.gliederung li[data-zustand=offeneFrage],.gliederung li[data-zustand=zuPruefen]{color:var(--ocker)}
+.gliederung li:is([data-zustand=offen],[data-zustand=zurueckgestellt],[data-zustand=offeneFrage]) .kurz{font:500 14px/1.35 var(--f-ui)}
+.symbol{width:10px;height:10px;border-radius:50%;flex:none;border:1.5px solid var(--bleistift)}
+[data-zustand=entschieden] .symbol{background:var(--tusche);border:1.5px solid var(--tusche)}
+[data-zustand=anDerFrontier] .symbol{border:2px solid var(--tusche)}
+[data-zustand=zurueckgestellt] .symbol{border-style:solid;background:linear-gradient(90deg,var(--bleistift) 50%,transparent 50%)}
+[data-zustand=offeneFrage] .symbol{border-color:var(--ocker)}
+[data-zustand=zuPruefen] .symbol{border:2px solid var(--ocker)}
+
+/* Tooltip über Teilen der Skizze und Einträgen der Gliederung */
+.tooltip{position:fixed;z-index:60;pointer-events:none;max-width:260px;padding:6px 9px;border-radius:7px;
+  background:var(--text);color:var(--flaeche);font-size:12px;line-height:1.35}
+.tooltip[hidden]{display:none}
+.tooltip b{display:block;font-weight:500}
+.tooltip span{opacity:.7}
+
+/* Schmal, etwa im Browser-Bereich neben dem Chat, schrumpft die Gliederung zur Punktleiste, damit die Produktskizze das
+   größte Element bleibt: je Entscheidung nur ihr Symbol, darüber der Zähler. Den Namen nennt der Tooltip; für
+   Bildschirmleser bleibt er im Eintrag. Hervorhebung, Klick und Zustände gelten wie in der breiten Gliederung. */
+@media (max-width:900px){
+  .gliederung{width:auto;padding:14px 6px}
+  .gliederung-kopf{justify-content:center;padding:0}
+  .gliederung-kopf span:first-child,.gliederung .kurz{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;
+    clip-path:inset(50%);white-space:nowrap}
+  .gliederung ol{display:flex;flex-direction:column;align-items:center;gap:2px}
+  .gliederung li>*{justify-content:center;width:28px;height:26px;padding:0}
+  .gliederung li[aria-current=true]{box-shadow:none}
+  .gliederung li[aria-current=true] .symbol{box-shadow:0 0 0 3px color-mix(in srgb,var(--rotstift) 35%,transparent)}
+}
+
+/* Kurze Meldung über dem Dock, etwa worauf ein Teil im Entwurf wartet */
+.meldung{position:fixed;left:50%;bottom:180px;z-index:60;max-width:calc(100vw - 32px);transform:translate(-50%,6px);
+  padding:8px 14px;border-radius:9px;background:var(--text);color:var(--flaeche);font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.meldung[data-sichtbar]{opacity:1;transform:translate(-50%,0)}
+
+/* Dock mit der einen Fragekarte */
+.dock{border-top:1px solid var(--linie);padding:14px 22px 16px;max-height:60vh;max-height:60dvh;overflow:auto;overflow-wrap:anywhere}
+/* In blueprint.html gibt es nichts zu beantworten: kein Dock. */
+.dock:empty{display:none}
+.karte{max-width:1000px;margin:0 auto}
+.karte-kopf{display:flex;align-items:center;gap:10px;margin-bottom:6px;min-height:22px}
+.rundennr{font:11px var(--f-mono);color:var(--leise)}
+.frage{font:400 23px/1.3 var(--f-frage);margin:0 0 12px;letter-spacing:-.005em}
+.marke-zustand{font:11px var(--f-mono);padding:2px 7px;border-radius:5px;background:var(--papier);color:var(--leise)}
+.marke-zustand.zu-pruefen{color:var(--ocker)}
+.mehr-knopf{margin-left:auto;appearance:none;background:none;border:none;color:var(--leise);font-size:13px;cursor:pointer;padding:2px 0}
+.mehr-knopf:hover{color:var(--text)}
+.mehr{font-size:13.5px;color:var(--leise);margin:-4px 0 12px;max-width:72ch;line-height:1.5}
+
+.optionen{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.option{appearance:none;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  min-height:78px;padding:12px 14px 14px;border:1px solid var(--linie);border-radius:12px;
+  background:var(--flaeche);color:var(--text);text-align:left;cursor:pointer;
+  transition:border-color .15s,background .15s,transform .08s}
+.option:hover{border-color:var(--rotstift)}
+.option:active{transform:scale(.985)}
+.option:focus-visible{outline:2px solid var(--tusche);outline-offset:2px}
+.option .ziffer{font:400 22px/1 var(--f-frage);color:var(--leise)}
+.option .name{font-size:15px;font-weight:500;max-width:100%}
+.option .empfehlung{position:absolute;top:13px;right:13px;font:11px var(--f-mono);color:var(--tusche)}
+.option.empfohlen{border-color:color-mix(in srgb,var(--tusche) 50%,transparent)}
+/* Bei Zu prüfen ist die alte Antwort vormarkiert („Bisher“). */
+.option.vormarkiert{border-color:var(--ocker)}
+.option.vormarkiert .empfehlung{color:var(--ocker)}
+.option[aria-pressed=true]{background:var(--wahl-grund);color:var(--wahl-text);border-color:var(--wahl-grund)}
+.option[aria-pressed=true] .ziffer,.option[aria-pressed=true] .empfehlung{color:inherit;opacity:.75}
+
+.karte-fuss{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:12px;min-height:26px}
+.hinweis{font-size:13px;font-weight:500}
+.zusatz{appearance:none;background:none;border:none;color:var(--leise);font-size:13px;cursor:pointer;padding:4px 0}
+.zusatz:hover,.zusatz[aria-pressed=true]{color:var(--text)}
+.zusatz[aria-pressed=true]{font-weight:500}
+.mehr-knopf:focus-visible,.zusatz:focus-visible,.punkt:focus-visible{outline:2px solid var(--tusche);outline-offset:2px}
+.eigene-text{min-width:0;max-width:40ch;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eigene{display:flex;flex:1;gap:10px;align-items:center;min-width:0}
+.eigene input{flex:1;width:0;max-width:440px;height:34px;padding:0 11px;border:1px solid var(--linie);border-radius:8px;
+  background:var(--papier);color:var(--text);font:inherit;font-size:14px;outline:none}
+.eigene input:focus{border-color:var(--tusche)}
+.punkte{margin-left:auto;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.punkt{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--bleistift);background:none;padding:0;cursor:pointer}
+.punkt.beantwortet{background:var(--tusche);border-color:var(--tusche)}
+.punkt.zurueckgestellt{background:linear-gradient(90deg,var(--bleistift) 50%,transparent 50%)}
+.punkt[aria-current=step]{box-shadow:0 0 0 3px color-mix(in srgb,var(--rotstift) 35%,transparent)}
+
+/* Abschluss: alles entschieden, ein einziger Knopf; danach, wo der Blueprint liegt */
+.abschluss{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:1000px;margin:0 auto;min-height:118px}
+.abschluss h2{font:500 21px var(--f-frage);margin:0 0 4px}
+.abschluss p{margin:0;color:var(--leise);font-size:13.5px}
+.abschluss .hinweis{color:var(--text);margin-top:6px}
+.abschluss code{font:13px var(--f-mono);color:var(--leise);overflow-wrap:anywhere}
+.passt-so{appearance:none;flex:none;border:none;border-radius:10px;padding:12px 24px;background:var(--wahl-grund);color:var(--wahl-text);
+  font-size:15px;font-weight:500;cursor:pointer}
+.passt-so:disabled{opacity:.6;cursor:default}
+.passt-so:focus-visible{outline:2px solid var(--tusche);outline-offset:2px}
+
+@media (max-width:560px){
+  .dock{padding:10px 12px 12px}
+  .frage{font-size:20px;margin-bottom:9px}
+  .karte-kopf{flex-wrap:wrap;gap:5px 8px}
+  .option{min-height:0;padding:9px 11px 11px;gap:3px}
+  .option .ziffer{font-size:18px}
+  .option .empfehlung{top:9px;right:10px}
+  .eigene{flex:1 0 100%;flex-wrap:wrap;gap:5px 14px}
+  .eigene input{flex-basis:100%;max-width:none;font-size:16px}
+  .abschluss{flex-wrap:wrap;gap:10px}
+}
+
+/* Während Claude die nächste Runde vorbereitet */
+.denkt{display:flex;align-items:center;justify-content:center;gap:12px;color:var(--leise);min-height:118px;font-size:14px}
+.denkt svg path{stroke:var(--bleistift);fill:none;stroke-width:1.6;stroke-dasharray:60;stroke-dashoffset:60;animation:kritzeln 1.2s ease-in-out infinite}
+@keyframes kritzeln{50%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}
+@media (prefers-reduced-motion:reduce){.denkt svg path{animation:none;stroke-dashoffset:0}}
+
+/* Ink, paper and a single correction colour. Shared by the studio and exported views. */
+:root{--accent-wash:color-mix(in srgb,var(--rotstift) 8%,var(--flaeche));--edge:color-mix(in srgb,var(--text) 23%,transparent)}
+@media(prefers-color-scheme:light){:root{--leise:#635f55;--flaeche:#fffdf8;--raster:rgba(78,57,38,.13)}}
+::selection{background:color-mix(in srgb,var(--rotstift) 21%,transparent)}
+:focus-visible{outline:2px solid var(--rotstift);outline-offset:3px}
+input{caret-color:var(--rotstift)}
+.kopf{min-height:60px;padding-inline:clamp(12px,2vw,32px);gap:clamp(8px,1.4vw,24px)}
+.marke{font:650 21px/1 var(--f-frage);letter-spacing:-.035em}
+.marke svg{width:26px;height:26px}
+.vorhaben{border-left:1px solid var(--edge);padding-left:16px;min-width:0}
+.blaetter button[aria-selected=true]{font-weight:600;box-shadow:inset 0 -3px var(--rotstift)}
+.sprache,.modus,.edit-answer,.bestaetigen{font:550 13px var(--f-ui);border:1px solid var(--edge);cursor:pointer;color:var(--text);background:var(--flaeche);border-radius:8px;min-height:34px;padding:6px 12px}
+.sprache{margin-left:auto;border:0;color:var(--leise);padding:6px 8px}
+.umschalter{margin-left:0;min-height:34px;border-color:var(--edge)}
+.sprache:hover,.modus:hover,.edit-answer:hover{background:var(--papier)}
+.gliederung,.seitenleiste{background:color-mix(in srgb,var(--flaeche) 94%,transparent)}
+.gliederung{padding:24px 12px}
+.gliederung-kopf,.abschnitt h3,.rundennr{font:550 12px/1.5 var(--f-ui);font-variant-numeric:tabular-nums}
+.gliederung ol{margin-top:14px}
+.gliederung li>*{min-height:38px;line-height:1.45}
+.gliederung li[aria-current=true]{background:var(--accent-wash);box-shadow:none;color:var(--rotstift)}
+.gliederung li[aria-current=true] .symbol{border-color:var(--rotstift);background:var(--rotstift)}
+.leiste-inhalt{padding:20px}
+.leiste-titel{font-size:23px;margin-bottom:8px}
+.abschnitt h3{margin:22px 0 10px}
+.abschnitt li{line-height:1.5}
+.dock{box-shadow:0 -6px 24px rgba(var(--schatten),.035);z-index:2;padding:16px clamp(16px,4vw,58px)}
+.karte,.abschluss{max-width:980px}
+.frage{font:520 clamp(21px,2.1vw,30px)/1.22 var(--f-frage);letter-spacing:-.024em;text-wrap:balance;margin:8px 0 16px}
+.modus{font-size:12px;padding:4px 10px;display:inline-flex;gap:7px;align-items:center;min-height:30px}
+.modus:before{content:"";width:20px;height:12px;border-radius:10px;background:radial-gradient(circle at 6px 50%,var(--flaeche) 3.5px,transparent 4px),var(--leise)}
+.modus[aria-pressed=true]:before{background:radial-gradient(circle at 14px 50%,var(--flaeche) 3.5px,transparent 4px),var(--rotstift)}
+.option{border-color:var(--edge);border-radius:12px;gap:9px;padding:12px 16px;min-height:82px;min-width:0}
+.option .ziffer{font:550 12px/20px var(--f-ui);height:22px;width:22px;border:1px solid var(--edge);border-radius:6px;text-align:center}
+.option .name{font-size:16px;line-height:1.3;font-weight:550;overflow-wrap:anywhere}
+.option .empfehlung{font:550 12px/20px var(--f-ui);top:13px;color:var(--leise)}
+.option:not([aria-pressed=true]):is(:hover,:focus-visible,[data-testwahl=true]){background:var(--accent-wash);border-color:var(--rotstift)}
+.option[data-testwahl=true]{background:var(--accent-wash);color:var(--text);border-color:var(--rotstift);box-shadow:inset 0 0 0 1px var(--rotstift)}
+.option[data-testwahl=true] .ziffer{background:var(--rotstift);color:var(--flaeche);border-color:transparent}
+.karte-fuss{margin-top:10px;gap:6px 16px}
+.zusatz,.mehr-knopf{min-height:36px;font-weight:500}
+.bestaetigen{background:var(--wahl-grund);color:var(--wahl-text);padding:10px 18px;font-size:14px}
+.bestaetigen:disabled{background:transparent;color:var(--leise);border-color:transparent;cursor:default;font-size:13px;font-weight:400;padding-inline:0}
+.bestaetigen:enabled:hover,.passt-so:enabled:hover{background:var(--rotstift);color:var(--flaeche)}
+.sendet{color:var(--leise);font-size:12px}
+.punkte{gap:0;max-width:100%}
+.punkt{width:26px;height:28px;position:relative;border:0;background:transparent!important;box-shadow:none!important}
+.punkt:before{content:"";position:absolute;inset:9px 8px;border:1px solid var(--leise);border-radius:50%}
+.punkt.beantwortet:before{background:var(--tusche)}
+.punkt.zurueckgestellt:before{background:linear-gradient(90deg,var(--leise) 50%,transparent 50%)}
+.punkt[aria-current=step]:before{outline:2px solid var(--rotstift);outline-offset:2px}
+.summary{display:flex;flex-wrap:wrap;gap:8px}
+.karte-fuss a{color:var(--rotstift);font-size:14px;text-underline-offset:.2em}
+@media(max-width:900px){.gliederung{padding:12px 4px}.gliederung li>*{width:32px}.kopf{gap:8px}}
+@media(max-width:640px){
+ .kopf{gap:4px 8px;min-height:46px}.marke{font-size:18px}.marke svg{width:22px;height:22px}
+ .vorhaben{padding-left:6px}.dock{padding:10px 14px 12px}.frage{margin:6px 0 10px}
+ .option{min-height:64px;padding:8px 12px;gap:4px}.option .empfehlung{top:9px;font-size:11px}
+ .option .name{font-size:15px}.karte-fuss{gap:4px 12px;margin-top:6px}.optionen{gap:7px}
+ .punkte{margin-left:auto}.bestaetigen{min-height:42px}
+}
+@media(max-width:420px){.vorhaben{display:none}.punkte{max-width:100%}.optionen{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.option,.seitenleiste,.meldung{transition:none}}
+.antwort-zeile{display:block;color:var(--leise);font:450 12px/1.45 var(--f-ui);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gliederung .kurz{min-width:0}
+.folge{font:500 13px/1.4 var(--f-ui);color:var(--rotstift);min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folge:empty{display:none}
+@media(max-width:850px){.folge{order:10;flex-basis:100%;white-space:normal;overflow-wrap:anywhere;max-height:4.2em;overflow:auto}}
+@media(max-width:560px){.option .empfehlung{max-width:calc(100% - 55px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zusatz,.modus,.mehr-knopf{min-height:36px}}
+/* A changing annotation must never push a choice out from under the pointer. */
+.folge:empty{display:block}
+@media(max-width:850px){
+ .folge,.demo .folge{height:2.9em;max-height:2.9em;flex:0 0 100%;min-height:0;line-height:1.4}
+ .folge:empty{visibility:hidden}
+}
+@media(min-width:851px){.folge{flex:1 1 0;width:0}}
+
+/* Studio 2 — keep the canvas quiet, reserve ink for the work. */
+.papier{background-image:none}
+.kopf{gap:12px;flex-wrap:wrap}
+.vorhaben{border:0;padding:0;max-width:18vw}
+.kopf .umschalter,.kopf .sprache{margin:0;min-height:40px}
+.tools{display:flex;align-items:center;margin-left:auto;gap:4px;flex-wrap:wrap}
+.tools button,.tools select,.variants,.werkstatt button{font:550 13px/1.3 var(--f-ui);cursor:pointer;border:0;border-radius:9px;color:var(--text);background:transparent;padding:9px 12px;min-height:40px}
+.tools .history{font:23px/1 var(--f-ui);width:40px;padding:0}
+.tools button:disabled{opacity:.65;cursor:default}
+.tools select,.tools .try-flow,.tools button[aria-pressed=true],.variants,.werkstatt button{background:var(--papier)}
+.tools button:enabled:hover,.variants:hover,.werkstatt button:not(.primary):hover{background:var(--flaeche2)}
+.tools select{max-width:155px}
+.focus-mode .app .gliederung,.focus-mode .seitenleiste,.focus-mode .umschalter{display:none}
+.focus-mode .app .papier{grid-template-columns:0 1fr}
+.focus-mode .skizze .notizen,.focus-mode .skizze .leitlinien{visibility:hidden}
+.gliederung .symbol{border-style:solid}
+.app .gliederung .kurz{font:530 14px/1.35 var(--f-ui)}
+.app .abschnitt li,.demo .app .abschnitt li{border:0;padding:0;margin:6px 0 0;font:460 15px/1.48 var(--f-ui);color:var(--text)}
+.app .abschnitt li[data-darstellung=entwurf]{color:var(--leise)}
+.app .abschnitt li[data-darstellung=vorschau]{color:var(--rotstift)}
+.app .abschnitt li[data-hervorgehoben]{background:none;color:var(--rotstift)}
+.abschnitt{margin-block:24px}
+.app .notiz .name{font:520 14px/1.32 var(--f-ui)}
+.app .leitlinien{opacity:0}
+.app .schritt:has([data-hervorgehoben]) .leitlinien{opacity:.45}
+.app .leitlinie{stroke-dasharray:none}
+.app .skizze [data-darstellung]{--strichart:solid;--strichelung:none}
+.app .punkt{width:40px;height:40px}
+.app .punkt:before{inset:15px}
+.variants{min-height:36px;font-size:12px}
+.werkstatt{background:var(--flaeche);color:var(--text);border:0;padding:clamp(16px,3vw,34px);border-radius:20px;width:min(940px,96vw);max-height:92dvh;box-shadow:0 28px 80px #17130e42;overflow:auto;overflow-wrap:anywhere}
+.werkstatt::backdrop{background:#16172080}
+.werkstatt header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.werkstatt h2,.werkstatt h3{font:600 clamp(21px,3vw,30px)/1.2 var(--f-frage);margin:0}
+.werkstatt h3{font-size:22px;margin-block:8px 14px}
+.werkstatt small{color:var(--leise);font-weight:550}
+.werkstatt p{font-size:15px;line-height:1.55;margin:10px 0}
+.werkstatt .primary{color:var(--wahl-text);background:var(--wahl-grund);margin-top:auto;min-height:44px}
+.alternatives,.probe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.alternatives article,.play-actions{display:flex;flex-direction:column;gap:6px;min-width:0}
+.werkstatt .mini{display:block;min-width:0;padding:18px;background:var(--papier);border-radius:15px;overflow:auto;max-height:51vh;grid-column:auto}
+.werkstatt .mini .bogen{display:block;padding:0;max-width:345px;margin:auto}
+.werkstatt .mini .k-fenster{margin:auto;max-width:100%}
+.tools .history svg{display:block;width:19px;height:19px;margin:auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.probe-panel{align-self:center}
+.probe-panel .play-actions{margin-block:18px}
+.play-actions small{margin-block:20px 4px}
+.probe .k-button{cursor:pointer}
+.result .frage,.result .abschluss h2{font:600 clamp(23px,3vw,34px)/1.2 var(--f-frage)}
+.result .edit-answer{min-height:44px;background:var(--papier);border:0}
+@media(prefers-reduced-motion:no-preference){
+ .werkstatt[open],.karte .frage{animation:appear .2s ease-out}
+ .leitlinien{transition:opacity .16s ease}
+ @keyframes appear{from{transform:translateY(4px)}}
+}
+@media(max-width:1050px){
+ .kopf{gap:4px 8px;padding:4px 12px}
+ .tools{order:2;width:100%;justify-content:center}
+ .kopf .sprache{margin-left:auto}
+ .kopf .vorhaben{max-width:32vw}
+}
+@media(max-width:640px){
+ .kopf .vorhaben,.marke:after{display:none}
+ .kopf .marke{font-size:16px}
+ .tools{justify-content:space-between;gap:0}
+ .tools button,.tools select,.variants{padding:6px;font-size:12px}
+ .tools select{max-width:31vw}
+ .alternatives,.probe{grid-template-columns:1fr}
+ .werkstatt .mini{max-height:43vh;padding:12px}
+ .app .karte-kopf{gap:4px}
+ .app .rundennr{font-size:11px}
+ .app .modus{font-size:11px;padding:5px}
+ .app .mehr-knopf{font-size:12px;min-width:40px}
+ .app .karte-fuss{column-gap:5px}
+ .app .punkt{width:36px;height:40px}
+ .app .punkt:before{inset:15px 13px}
+}
+@media print{.tools,.variants{display:none}}
+.trade{display:block;margin-top:6px}
+.sample-value{font-size:13px;line-height:1.35;color:inherit;opacity:.85}
+@media(max-height:810px),(max-width:680px){.sample-value{display:none}}
+@media(max-height:540px){body:not(.demo) .dock{max-height:48dvh}}
+@media(max-width:450px){body:not(.demo) .kopf .tools{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start} .tools>*{flex-shrink:0}}
+.werkstatt header button{flex:none;white-space:nowrap}
+.werkstatt .mini p{margin-block:0}
+@media(max-width:640px){
+ .werkstatt header{position:sticky;top:-16px;background:var(--flaeche);z-index:3;gap:8px;padding-block:10px;margin-bottom:12px}
+ .werkstatt header h2{font-size:18px}
+ .werkstatt header button{padding-inline:8px}
+}
+.probe .k-button[aria-disabled=true]{cursor:default}
+
+/* Product canvas, shared by interviews, comparisons, simulations and exports. */
+.app .skizze:has(>.product){padding:0;overflow:hidden}
+.product{display:flex;flex-direction:column;height:100%;min-height:0}
+.product-body{flex:1;min-height:0;display:grid;grid-template-columns:100%;align-items:safe center;overflow:auto;padding:20px clamp(14px,3vw,44px) 28px}
+.screen-nav{display:flex;justify-content:safe center;align-items:center;gap:4px;padding:12px;overflow-x:auto;flex-shrink:0;scrollbar-width:thin}
+.screen-nav button{background:none;color:var(--leise);white-space:nowrap;cursor:pointer;border:0;border-radius:10px;padding:10px 15px;min-height:40px;font:550 13px var(--f-ui)}
+.screen-nav button[aria-pressed=true]{color:var(--text);background:var(--flaeche);box-shadow:0 2px 6px rgba(var(--schatten),.09)}
+.screen-nav button:hover{color:var(--rotstift)}
+.product-view{min-width:0;width:100%;max-width:1060px;margin:auto}
+.product-view.phone{max-width:392px}
+.product-view .bogen{display:block;width:100%;padding:0}
+.mini.product-view .gestaltet>.k-fenster{box-shadow:0 1px 3px #241c1412,0 16px 30px -18px #241c1442;border:1px solid var(--linie);background:var(--p-flaeche)}
+.product-view .gestaltet>.k-fenster.art-handy{width:100%;border-radius:26px}
+.product-view .gestaltet>.k-fenster.art-handy>.k-inhalt{min-height:0;padding:0}
+.product-view .gestaltet .k-fenster :is(.k-inhalt,.k-leiste){background:var(--p-flaeche)}
+.product-view .gestaltet .k-fenster.art-handy .k-stapel.polster{padding:18px 22px 22px;gap:13px}
+.product-view .gestaltet .k-fenster.art-handy .k-h2{font-size:clamp(22px,2vw,27px);line-height:1.15;letter-spacing:-.03em}
+.product-view .gestaltet .k-button{min-height:44px;font-weight:600}
+.product-view .gestaltet .k-fenster .k-p{font-size:15px;line-height:1.45}
+.product-view .gestaltet .k-fenster .k-meta{font-size:13px;line-height:1.35}
+.product-view .gestaltet .k-fenster .k-leiste{font-size:11px}
+.product-view .gestaltet .k-grafik.format-quer{width:min(100%,226px);align-self:center}
+.product-view .gestaltet .k-grafik figcaption{text-align:center}
+.product-view .gestaltet .k-fenster.art-handy .k-leiste{background:var(--p-flaeche)}
+.product-view .gestaltet .k-fenster.art-handy .k-kerbe{display:none}
+.product-view .gestaltet .k-fenster [data-diff]:not(.k-button){background:var(--p-ton);color:var(--p-akzent-schrift);border-radius:6px;box-shadow:0 0 0 4px var(--p-ton)}
+.product-view .gestaltet .k-button[data-diff]{box-shadow:0 0 0 4px var(--p-ton)}
+.product-view [data-anklickbar]:hover{outline:2px solid var(--p-akzent);outline-offset:3px}
+.werkstatt .product-view.mini{margin:0 auto;overflow:visible;max-height:none;padding:0;background:transparent}
+.werkstatt .mini.product-view .bogen{max-width:none}
+.werkstatt:has(.alternatives .product-view:not(.phone)){width:min(1340px,96vw)}
+.werkstatt .result-screen{align-self:center;background:var(--papier);padding:36px 22px;border-radius:22px;text-align:center}
+.werkstatt .result-screen h3{margin-block:18px 28px}
+.app .skizze .kennung{display:none}
+.app .leitlinien{visibility:hidden}
+.app .notiz .name,.app .gliederung li .kurz,.app .notiz.bleistift .name{font-family:var(--f-ui)}
+.app .notiz.bleistift .name,.app .gliederung li .kurz{font:500 14px/1.35 var(--f-ui)}
+.gliederung li:has(.antwort-zeile) .symbol{background:var(--tusche)}
+@media(max-height:810px),(max-width:640px){
+ .product-body{padding:8px 13px 15px}
+ .screen-nav{padding:5px 8px}
+ .product-view .gestaltet .k-fenster.art-handy .k-stapel.polster{padding:10px 16px 16px;gap:9px}
+ .product-view .gestaltet .k-fenster .k-p{font-size:14px}
+ .product-view .gestaltet .k-grafik.format-quer{width:150px}
+}
+@media(max-width:640px){
+ .app .kopf .tools{flex:1 0 100%;justify-content:space-between}
+ .app .kopf .tools button{padding-inline:6px}
+ .app .karte-kopf .rundennr{display:none}
+ .app .karte-kopf .mehr-knopf{margin-left:auto}
+ .app .option:not(.kachel){min-height:52px;padding:7px 10px;gap:2px}
+ .app .karte-fuss{margin-top:5px}
+ .app .karte-fuss .punkte:has(.punkt:only-child){display:none}
+ .app .dock{max-height:49dvh}
+ .app .product-view .gestaltet .k-fenster .k-leiste{display:none}
+ .app .product-view .gestaltet .k-fenster.art-handy .k-stapel.polster{padding:16px}
+ .app .product-view .gestaltet .k-fenster .k-h2{font-size:21px}
+ .app .karte-fuss{column-gap:12px}
+ .app .karte-fuss .bestaetigen:disabled{visibility:hidden;font-size:12px}
+ .app .karte-fuss .bestaetigen:enabled{margin-left:auto;padding-inline:12px}
+ body:not(.demo) .app .kopf .tools{justify-content:space-between}
+ .app .product-view .gestaltet .k-grafik.format-quer{width:128px}
+}
+@media(max-height:660px) and (max-width:640px){
+ .app:has(.product){height:auto;min-height:100dvh;grid-template-rows:auto minmax(270px,1fr) auto}
+ .app:has(.product) .dock{max-height:none}
+}
+.legende i{display:none!important}.legende{gap:15px}.legende li{font:500 12px var(--f-ui)}
+
+/* Studio workspace */
+.question-jump{display:none}
+.screen-choice{position:relative;display:flex;align-items:center;gap:12px;padding:0 16px;min-width:0;height:44px;cursor:pointer}
+.screen-choice select{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;opacity:0}
+.screen-choice:focus-within{outline:2px solid var(--rotstift);border-radius:8px}
+.screen-title{font:580 14px/1.35 var(--f-ui);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.screen-count{white-space:nowrap;color:var(--leise);font:500 12px var(--f-ui);font-variant-numeric:tabular-nums}
+.product .screen-nav{margin:22px auto 0;padding:4px;max-width:calc(100% - 28px);background:var(--flaeche);border-radius:16px;box-shadow:0 1px 3px #1916090f,0 6px 16px #19160906;overflow:visible}
+.product .screen-nav button{flex:none;padding:0;width:42px;font:400 28px/1 system-ui;color:var(--text);display:grid;place-items:center}
+.product .screen-nav button:enabled:hover{background:var(--papier)}
+.product .screen-nav button:disabled{opacity:.28;cursor:default}
+.question-list[open]{width:min(420px,94vw);display:grid;gap:6px}
+.question-list>button{text-align:left;white-space:pre-line}
+.question-list>button:disabled{opacity:.64;cursor:default}
+@media screen {
+ body:is(.interview,.reader,.demo){--edge:color-mix(in srgb,var(--text) 16%,transparent)}
+ :is(.interview,.reader,.demo) .kopf{padding-block:8px;min-height:68px;gap:12px}
+ :is(.interview,.reader,.demo) .marke{font-size:23px}
+ :is(.interview,.reader,.demo) .tools .try-flow{background:var(--wahl-grund);color:var(--wahl-text);padding-inline:16px;border-radius:12px}
+ :is(.interview,.reader,.demo) .tools .try-flow:before{content:'▶';font-size:10px;margin-right:8px}
+ :is(.interview,.reader,.demo) .tools .try-flow:hover{background:var(--rotstift);color:var(--flaeche)}
+ :is(.interview,.reader,.demo) .gliederung{padding:32px 16px;width:clamp(212px,17vw,282px);background:var(--flaeche);border:0}
+ :is(.interview,.reader,.demo) .gliederung-kopf{font-size:13px;font-weight:600;letter-spacing:0}
+ :is(.interview,.reader,.demo) .gliederung li>*{min-height:46px}
+ :is(.interview,.reader,.demo) .gliederung li{border-radius:12px;margin:3px 0}
+ :is(.interview,.reader,.demo) .gliederung li[aria-current=true] .symbol{box-shadow:0 0 0 4px color-mix(in srgb,var(--rotstift) 15%,transparent)}
+ :is(.interview,.reader,.demo) .mini.product-view .gestaltet>.k-fenster{box-shadow:0 28px 65px -24px #24211633,0 6px 16px -6px #24211616,0 0 0 1px #24211608;border:0}
+ .product .product-body{padding-block:30px}
+ .product .product-view .gestaltet .k-fenster.art-handy .k-stapel.polster{padding:22px 26px 26px;gap:15px}
+ .product .product-view .gestaltet .k-fenster.art-handy .k-h2{font-size:29px;letter-spacing:-.036em}
+ .product-view .gestaltet .k-fenster .k-button{min-height:48px;font-size:15px}
+ .interview .option[data-testwahl=true] .ziffer{background:var(--rotstift);color:var(--flaeche);border-color:transparent}
+ .interview .option .empfehlung{font-weight:550}
+ .interview .bestaetigen:enabled{background:var(--wahl-grund);color:var(--wahl-text);border:0;border-radius:12px}
+ .interview .bestaetigen:enabled:hover{background:var(--rotstift);color:var(--flaeche)}
+}
+@media screen and (prefers-color-scheme:light){
+ body:is(.interview,.reader,.demo){--papier:#efefea;--flaeche:#fffefa;--flaeche2:#f6f5f0;--text:#20241f;--leise:#62655e;--rotstift:#a43b1d;--wahl-grund:#20382e;--wahl-text:#fffefa;--accent-wash:#faebe1;--linie:#242a2219}
+ :is(.interview,.reader,.demo) .papier{background:radial-gradient(ellipse at 42% 32%,#f8f8f3 0%,#eceee7 89%)}
+}
+@media screen and (min-width:1060px) {
+ .interview .app{grid-template-columns:minmax(0,1fr) clamp(390px,31vw,510px);grid-template-rows:auto minmax(0,1fr)}
+ .interview .kopf{grid-column:1/-1}
+ .interview .dock{grid-column:2;grid-row:2;border:0;max-height:none;min-height:0;padding:clamp(22px,2.4vw,40px);background:var(--flaeche);box-shadow:none}
+ .interview .karte-kopf{flex-wrap:wrap;gap:8px}
+ .interview .rundennr{flex-basis:100%;font-size:13px;margin:0 0 12px}
+ .interview .frage{font-size:clamp(29px,2.35vw,38px);letter-spacing:-.035em;line-height:1.13;margin:28px 0 24px;text-wrap:pretty}
+ .interview .optionen{grid-template-columns:minmax(0,1fr);gap:12px}
+ .interview .option:not(.kachel){border-radius:16px;padding:17px 20px;gap:7px;min-height:90px}
+ .interview .option .name{font-size:17px;line-height:1.35}
+ .interview .option .sample-value{margin:0;line-height:1.5}
+ .interview .karte-fuss{margin-top:20px;gap:10px 18px}
+ .interview .karte-fuss .folge{order:-2;flex:0 0 100%;height:3em;white-space:normal;overflow:auto;line-height:1.45}
+ .interview .karte-fuss .bestaetigen{order:-1;width:100%;min-height:50px;font-weight:600}
+ .interview .karte-fuss .bestaetigen:disabled{border-radius:12px;background:var(--papier)}
+ .interview .punkte{width:100%;justify-content:center;flex-wrap:wrap}
+ .interview .seitenleiste.offen{width:292px}
+ .interview .papier:has(+.seitenleiste.offen) .gliederung{display:none}
+ .interview .kopf:has(+.buehne .seitenleiste.offen) .question-jump{display:block}
+}
+@media screen and (max-width:1059px){
+ :is(.interview,.reader,.demo) .app .gliederung{display:none}
+ :is(.interview,.reader) .app .question-jump{display:block}
+ :is(.interview,.reader,.demo) .kopf{min-height:48px;gap:4px 8px;padding:6px 12px}
+ :is(.interview,.reader,.demo) .marke{font-size:18px}
+ .product .screen-nav{margin-top:8px;padding:0}
+ .screen-choice{gap:7px;padding:0 6px}
+ .screen-title{font-size:13px}
+ .product .product-body{padding:12px 14px 18px}
+ .product .product-view .gestaltet .k-fenster.art-handy .k-stapel.polster{padding:14px 18px 18px;gap:9px}
+ .product .product-view .gestaltet .k-fenster.art-handy .k-h2{font-size:22px}
+}
+@media screen and (max-width:680px){
+ :is(.interview,.reader) .app .tools{gap:0;overflow:auto;justify-content:space-between}
+ :is(.interview,.reader) .app .tools .focus-control{display:none}
+ :is(.interview,.reader,.demo) .app .tools .try-flow{padding-inline:9px}
+ .app .screen-nav button{width:36px}
+ .interview .frage{font-size:21px}
+ .interview .app .karte-fuss .bestaetigen:disabled{visibility:visible}
+ .interview .app .karte-fuss .bestaetigen{font-size:12px}
+ .interview .app .option:not(.kachel){border-radius:12px}
+ .interview .app .option .ziffer{display:none}
+ .interview .app .option:not(.kachel) .name{max-width:100%;padding-right:0}
+ .interview .app .option .empfehlung{position:static;order:2}
+ .interview .app .option:not(.kachel){justify-content:center}
+}
+@media screen and (max-width:680px){
+ .demo.interview .app .tools .focus-control{display:block}
+ .demo.interview .app .tools .try-flow:before{display:none}
+ .demo.interview .app .tools .try-flow{padding-inline:6px}
+}
+@media screen and (min-width:1060px) {
+ .interview .app .optionen.kacheln{--kachel:.29;justify-content:flex-start}
+ .interview .option.kachel{max-width:100%;overflow:hidden}
+ .interview .app .karte-kopf .variants{min-height:34px}
+ .interview .app .karte-kopf .modus{min-height:34px}
+}
+@media screen and (min-width:1060px){
+ .interview .frage.long-question{font-size:clamp(23px,1.85vw,29px);line-height:1.2;letter-spacing:-.025em;margin-block:22px}
+ .interview .karte:has(.option:nth-child(3)) .option:not(.kachel){min-height:74px;padding:13px 18px}
+ .interview .karte-fuss:has(.punkt:only-child) .punkte{display:none}
+ .interview .gliederung-kopf{flex-wrap:wrap;row-gap:14px}
+ .interview .gliederung-kopf:after{content:'';flex:0 0 100%;height:4px;border-radius:4px;background:linear-gradient(to right,var(--rotstift) var(--progress),var(--papier) var(--progress))}
+}
+@media screen and (max-width:680px){
+ .interview .frage.long-question{font-size:18px;line-height:1.22}
+}

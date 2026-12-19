@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>grill-studio</title>
+<link rel="stylesheet" href="schriften/schriften.css">
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="skizze.css">
+<link rel="stylesheet" href="gestaltung.css">
+<script type="module" src="studio.js"></script>
+</head>
+<body>
+<div class="app">
+  <header class="kopf">
+    <div class="marke">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#211f1a"/><g stroke="#fffaf1" stroke-width="1.8" fill="none"><rect x="5.5" y="5.5" width="21" height="21" rx="5"/><path d="M8 10h7M8 13h5M9 22l12-12" stroke-dasharray="14 0 5 0 2.5 2.5"/></g><path d="M9 22l12-12" stroke="#211f1a" stroke-width="2.1" stroke-dasharray="2 2"/><path d="M15 19l4 4 9-10" stroke="#ff784a" stroke-linecap="round" stroke-width="3" fill="none"/></svg>
+      Grill Studio
+    </div>
+    <div class="vorhaben" id="vorhaben"></div>
+    <nav class="blaetter" id="blaetter" aria-label="Blätter"></nav>
+    <button class="sprache" id="sprache" type="button">EN</button>
+    <button class="umschalter" id="umschalter" aria-controls="seitenleiste" aria-expanded="false">Steckbrief</button>
+  </header>
+  <main class="buehne">
+    <div class="papier">
+      <nav class="gliederung" id="gliederung" aria-label="Entscheidungen"></nav>
+      <div class="skizze" id="skizze" tabindex="0" role="region" aria-label="Produktskizze"></div>
+    </div>
+    <aside class="seitenleiste" id="seitenleiste" aria-label="Seitenleiste"></aside>
+  </main>
+  <section class="dock" id="dock" aria-live="polite"></section>
+</div>
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+</body>
+</html>
