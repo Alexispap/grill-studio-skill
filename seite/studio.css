@@ -577,3 +577,7 @@ input{caret-color:var(--rotstift)}
 @media screen and (max-width:680px){
  .interview .frage.long-question{font-size:18px;line-height:1.22}
 }
+
+.speicherort {min-width:0;max-width:100%;font-size:12px;line-height:1.45;overflow-wrap:anywhere;user-select:text;margin-block:6px 12px}
+.speicherort strong,.speicherort span {display:block}
+.speicherort span {font-family:ui-monospace,monospace;margin-top:3px}

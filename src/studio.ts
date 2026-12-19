@@ -52,6 +52,7 @@ export type StudioOptionen = {
 export function erstelleStudio({ repo, port = 0, imBrowserOeffnen, fortschrittAlleMs = 15_000 }: StudioOptionen) {
   const mcp = new McpServer({ name: 'grill-studio', version: JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version });
   // Portable Plugins starten im Paketordner. Die Sitzung bleibt an genau ein Projekt gebunden.
+  if (repo) repo = realpathSync(repo);
   const projektErforderlich = repo === undefined;
   let ablage = repo === undefined ? undefined : erstelleAblage(repo);
   let start: Promise<Seite> | undefined;
@@ -80,7 +81,7 @@ export function erstelleStudio({ repo, port = 0, imBrowserOeffnen, fortschrittAl
       ...begriffeUndAdrs(stand, wartend),
     };
   };
-  const zustand = (v: Vorhaben) => zustandAus(v.stand, laufend);
+  const zustand = (v: Vorhaben) => ({ ...zustandAus(v.stand, laufend), speicherort: v.ordner });
   const aktualisieren = () => vorhaben && seite?.zeigen(zustand(vorhaben));
 
   function seiteStarten(v: Vorhaben) {
@@ -257,7 +258,7 @@ export function erstelleStudio({ repo, port = 0, imBrowserOeffnen, fortschrittAl
     const ergebnis: Rundenergebnis = { art: 'passtSo', dateien };
     try {
       const danach = { ...stand, runden: [...stand.runden, { daten: runde.daten, ergebnis }] };
-      await blueprintExportieren(ordner, zustandAus(danach, undefined));
+      await blueprintExportieren(ordner, zustandAus(danach, undefined), repo!);
     } catch (grund) {
       runde.schreibt = false;
       return { status: 500, meldung: `Blueprint nicht geschrieben: ${(grund as Error).message}` };

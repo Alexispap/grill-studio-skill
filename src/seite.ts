@@ -22,6 +22,7 @@ export type Zustand = Stand & {
   runde: Rundendaten | null;
   /** Nur für diesen laufenden Aufruf, auch bei erneut vergebener Rundennummer. */
   rundenId?: string;
+  speicherort?: string;
   zurueckgestellt: string[];
   gliederung: GliederungsEintrag[];
   skizze?: Skizze;

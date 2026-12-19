@@ -42,6 +42,7 @@ const SEITENLEISTE_OFFEN_AB = 1100;
 
 const ansicht = {
   vorhaben: '',
+  speicherort: '',
   idee: '',
   /** @type {Rundendaten | null} */
   runde: null,
@@ -364,6 +365,7 @@ function wiederherstellen(runde) {
 
 /** @param {Zustand} zustand */
 function zustandUebernehmen(zustand) {
+  ansicht.speicherort = zustand.speicherort ?? '';
   ansicht.vorhaben = zustand.vorhaben;
   ansicht.idee = zustand.idee;
   ansicht.zurueckgestellt = zustand.zurueckgestellt;
@@ -869,6 +871,15 @@ function tooltipInhalt(ziel) {
  * Die Abschluss-Runde: Ist nichts mehr offen, bestätigt ein einziger Knopf das gemeinsame Verständnis. Gezählt wird,
  * was in Tusche steht; in der Abschluss-Runde ist das alles Entschiedene.
  */
+function speicherHinweis(exportieren = false) {
+  if (!ansicht.speicherort || demo || nurAnsicht) return null;
+  const en = document.documentElement.lang === 'en';
+  const label = exportieren
+    ? (en ? 'Export here · Existing files are backed up' : 'Export hierhin · Vorhandene Dateien werden gesichert')
+    : (en ? 'Saved locally after each round' : 'Lokale Speicherung nach jeder Runde');
+  return h('div', {class:'speicherort'}, h('strong',{},label), h('span',{dir:'auto'},ansicht.speicherort));
+}
+
 function abschluss() {
   /** @param {number} n @param {string} eins @param {string} mehrere */
   const anzahl = (n, eins, mehrere) => `${n} ${n === 1 ? eins : mehrere}`;
@@ -891,6 +902,7 @@ function abschluss() {
       ),
       ansicht.hinweis ? h('p', { class: 'hinweis', role: 'alert' }, ansicht.hinweis) : null,
     ),
+    speicherHinweis(true),
     knopf,
   );
 }
@@ -1001,6 +1013,7 @@ function fragekarte(runde) {
           )
         : null,
     ),
+    speicherHinweis(),
     h('h2', { class: e.frage.length>75?'frage long-question':'frage' }, e.frage),
     ansicht.mehr ? h('p', { class: 'mehr' }, e.mehr,...e.optionen.filter(o=>o.abwaegung).map(o=>h('span',{class:'trade'},o.name+' · '+o.abwaegung))) : null,
     h('div', { class: mitBild ? 'optionen kacheln' : 'optionen', role: 'group', 'aria-label': t('Optionen') }, ...optionen),

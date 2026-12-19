@@ -23,3 +23,4 @@
 .demo .werkstatt .k-h2:before{height:68px}
 @media(max-width:640px){.demo .k-h2:before{height:clamp(38px,calc(100dvh - 685px),92px)}.demo .werkstatt .k-h2:before{display:none}}
 @media(max-height:700px){.demo .k-h2:before{display:none}}
+.demo .marke .legal{display:block;color:var(--text);font:500 11px/1.25 var(--f-ui);letter-spacing:0;text-underline-offset:2px;margin-top:3px}

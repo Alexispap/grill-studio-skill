@@ -1,6 +1,6 @@
 // Nahtstelle 1, Ticket #5: Der Stand jedes Vorhabens liegt nach jeder Runde in docs/blueprints/<vorhaben>/blueprint.json
 // des Repos, in dem gegrillt wird, und kommt mit studio_open zurück.
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { adrMailVersand, bausteinIn, einladung, einladungsweg, entwurf, ersterScreen, idee, runde1, runde2, runde3, teamAdmin, vorhaben } from './fixtures/team-einladungen.js';
@@ -235,6 +235,7 @@ describe('studio_open', () => {
     const offen = (id: string, kurz: string, tiefe: number) => ({ id, kurz, tiefe, zustand: 'offen' });
     expect(zustand).toEqual({
       ...stand,
+      speicherort: join(await realpath(repo), 'docs/blueprints/team-einladungen'),
       runde: null,
       zurueckgestellt: [],
       gliederung: [
@@ -465,6 +466,7 @@ describe('studio_open', () => {
     const seite = await seiteVerbinden(url);
     aufraeumen.push(seite.schliessen);
     expect(await seite.naechsterZustand()).toEqual({
+      speicherort: join(await realpath(s.repo), 'docs/blueprints/rechnungsexport'),
       vorhaben: 'Rechnungsexport',
       idee: 'Rechnungen als CSV herunterladen.',
       runden: [],
@@ -538,6 +540,9 @@ describe('studio_open', () => {
     expect(geoeffnet).toEqual({ url: expect.any(String), fortgesetzt: false });
     const seite = await seiteVerbinden(geoeffnet.url);
     aufraeumen.push(seite.schliessen);
-    expect(await seite.naechsterZustand()).toEqual({ vorhaben, idee, runden: [], runde: null, zurueckgestellt: [], gliederung: [], offeneFragen: [], begriffe: [], adrs: [] });
+    expect(await seite.naechsterZustand()).toEqual({
+      speicherort: join(await realpath(s.repo), 'docs/blueprints/team-einladungen'),
+      vorhaben, idee, runden: [], runde: null, zurueckgestellt: [], gliederung: [], offeneFragen: [], begriffe: [], adrs: [],
+    });
   });
 });

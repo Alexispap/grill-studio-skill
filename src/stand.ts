@@ -1,6 +1,7 @@
 // Stand eines Vorhabens: liegt nach jeder Runde in docs/blueprints/<vorhaben>/blueprint.json des Repos, in dem gegrillt
 // wird, damit sich ein Grilling fortsetzen lässt. Er ist Arbeitsstand, kein Ergebnis; das entsteht erst nach „Passt so“.
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
+import { ersetzen, projektpfad, pruefePfad } from './dateien.js';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Antwort, Rundendaten, Rundenergebnis } from './rundendaten.js';
@@ -60,6 +61,7 @@ export function erstelleAblage(repo: string) {
      */
     async oeffnen(name: string, idee: string): Promise<Vorhaben> {
       const ordner = vorhabenOrdner(repo, name);
+      await projektpfad(repo, ordner);
       const vorhaben = geoeffnet.get(ordner) ?? {
         ordner,
         stand: (await standLaden(ordner)) ?? { vorhaben: name, idee, runden: [] },
@@ -76,7 +78,7 @@ export function erstelleAblage(repo: string) {
     /** Schreibt den Stand des Vorhabens nach blueprint.json; ein Fehler nennt die Datei. */
     async speichern({ ordner, stand }: Vorhaben): Promise<void> {
       try {
-        await standSpeichern(ordner, stand);
+        await ersetzen(repo, ordner, DATEI, JSON.stringify(stand, null, 2) + '\n');
       } catch (grund) {
         throw new Error(`Stand nicht gespeichert in ${join(ordner, DATEI)}: ${(grund as Error).message}`);
       }
@@ -131,6 +133,7 @@ const gespeichert = z.looseObject({
  */
 async function standLaden(ordner: string): Promise<Stand | undefined> {
   const datei = join(ordner, DATEI);
+  await pruefePfad(datei, 'Datei');
   let text: string;
   try {
     text = await readFile(datei, 'utf8');
@@ -146,12 +149,4 @@ async function standLaden(ordner: string): Promise<Stand | undefined> {
   }
   if (!geprueft.success) throw new Error(`${datei} ist kein Stand eines Vorhabens: ${z.prettifyError(geprueft.error)}`);
   return geprueft.data as Stand;
-}
-
-/** Schreibt den Stand in den Ordner des Vorhabens, erst in eine Hilfsdatei: Ein Abbruch hinterlässt nie eine halbe Datei. */
-async function standSpeichern(ordner: string, stand: Stand): Promise<void> {
-  await mkdir(ordner, { recursive: true });
-  const hilfsdatei = join(ordner, `.${DATEI}.neu`);
-  await writeFile(hilfsdatei, JSON.stringify(stand, null, 2) + '\n');
-  await rename(hilfsdatei, join(ordner, DATEI));
 }

@@ -1,7 +1,9 @@
 // Blueprint-Export nach „Passt so“: blueprint.html ist die Seite des Studios als eigenständige Datei nur zum Ansehen
 // (gleiche Darstellung, Schriften, Skripte und Blueprint eingebettet, ohne Server); steckbrief.md ist der Steckbrief als
 // Text. Beide entstehen im Ordner des Vorhabens neben blueprint.json.
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { ersetzen as dateiErsetzen, projektpfad, pruefePfad } from './dateien.js';
+import { constants } from 'node:fs';
+import { copyFile, mkdtemp, readFile } from 'node:fs/promises';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ASPEKTE, fensterDerScreens } from '../seite/gestaltungswerte.js';
@@ -24,23 +26,27 @@ const SCHRIFTTYPEN: Record<string, string> = { '.woff2': 'font/woff2' };
  * Schreibt blueprint.html und steckbrief.md in den Ordner des Vorhabens. `zustand` ist das, was die Seite nach
  * „Passt so“ zeigt. Jede Datei entsteht erst in einer Hilfsdatei: Ein Abbruch hinterlässt nie eine halbe.
  */
-export async function blueprintExportieren(ordner: string, zustand: Zustand): Promise<void> {
+export async function blueprintExportieren(ordner: string, zustand: Zustand, repo = ordner): Promise<void> {
   const ansicht = schlussansicht(zustand);
   const inhalte: Record<(typeof EXPORTDATEIEN)[number], string> = {
     'blueprint.html': await alsHtml(ansicht),
     'steckbrief.md': alsMarkdown(ansicht),
   };
-  await mkdir(ordner, { recursive: true });
-  for (const datei of EXPORTDATEIEN) {
-    const hilfsdatei = join(ordner, `.${datei}.neu`);
-    try {
-      await writeFile(hilfsdatei, inhalte[datei]);
-      await rename(hilfsdatei, join(ordner, datei));
-    } catch (grund) {
-      await rm(hilfsdatei, { force: true });
-      throw new Error(`${join(ordner, datei)}: ${(grund as Error).message}`);
+  await projektpfad(repo, ordner, true);
+  const vorhanden: string[] = [];
+  for (const name of EXPORTDATEIEN) {
+    if (await pruefePfad(join(ordner, name), 'Datei')) vorhanden.push(name);
+  }
+  // Erst alle vorhandenen Exporte sichern. Bei einem Fehler bleiben die Originale unangetastet.
+  if (vorhanden.length) {
+    const archiv = join(ordner, 'backups');
+    await projektpfad(repo, archiv, true);
+    const ziel = await mkdtemp(join(archiv, new Date().toISOString().replaceAll(':', '-') + '-'));
+    for (const name of vorhanden) {
+      await copyFile(join(ordner, name), join(ziel, name), constants.COPYFILE_EXCL);
     }
   }
+  for (const name of EXPORTDATEIEN) await dateiErsetzen(repo, ordner, name, inhalte[name]);
 }
 
 /**

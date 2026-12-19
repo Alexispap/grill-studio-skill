@@ -1,4 +1,4 @@
-# Grill Studio 2.1
+# Grill Studio 2.1.1
 
 ![Grill Studio – Preview each choice in a live sketch. A selected answer points to the button it changes in a bicycle repair booking app.](docs/grill-studio-github.jpg)
 
@@ -11,6 +11,12 @@ Grill Studio builds on Matt Pocock’s [grilling](https://github.com/mattpocock/
 Open `pages/index.html` in your browser to explore three offline examples. Try requiring approval at the Repair Café, compare contrasting workout designs or see why open links and editor access conflict in a team. No account or installation is required. The full plugin includes the skill and the local preview server. For chat interviews only, see [Standalone skill](#standalone-skill). Ask questions in your preferred language. Switch between English and German in the toolbar. This changes the controls and leaves your content intact.
 
 ![A repair café booking form, two possible answers and a live preview of the team approval option.](docs/vorschau.jpg)
+
+## Before installing
+
+Grill Studio is a private, non-commercial project maintained by Alexis Papathanassopoulos without revenue. This describes the maintainer’s activity. The MIT license permits commercial use by others. The project is independent of Matt Pocock, Anthropic and OpenAI.
+
+Read the [publisher and usage notes](https://alexispap.github.io/grill-studio-skill/install/terms/), [privacy notice](https://alexispap.github.io/grill-studio-skill/install/privacy/) and [private security reporting instructions](SECURITY.md). [Verify the release and checksums](docs/releases.md) before installation. Use a trusted project, keep a separate backup and check AI-generated plans before relying on them.
 
 ## Install
 
@@ -83,6 +89,8 @@ Ask your agent to use Grill Studio to plan a product. In chat mode it explains h
 ## Saving and sharing
 
 The preview runs on your computer. Your AI provider receives the interview answers and, when you resume, the saved project history. Use an environment appropriate for the material. Agreed terms and decisions may also appear in project files such as `GLOSSARY.md`, `CONTEXT.md` and `docs/adr/`.
+
+Check the local path on the question card before submitting. If it is wrong, stop and reopen the correct project. Each submitted round saves the working state. The final confirmation writes the exports. Before replacing existing HTML or Markdown, Grill Studio copies the previous files to a new timestamped folder under `backups/` alongside the exports. A failed backup stops the export. To restore a version, close the session, keep the current files and copy the saved pair back. Backups can contain private information and accumulate until you remove them. They do not restore the JSON interview history. Avoid simultaneous editing and exclude private work and backups from Git and cloud sync.
 
 Grill Studio saves these files in `docs/blueprints/<project-name>/` within your project.
 

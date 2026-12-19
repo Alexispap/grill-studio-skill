@@ -105,6 +105,7 @@ const data=JSON.stringify(Object.fromEntries(['repair','fit','team'].map(scene=>
 const css=read('seite/schriften/schriften.css').replace(/url\(([^)]+)\)/g,(_,name)=>'url(data:font/woff2;base64,'+readFileSync('seite/schriften/'+name).toString('base64')+')');
 const licenses=['inter','fraunces','nunito','jetbrains-mono','caveat'].map(name=>read('seite/schriften/OFL-'+name+'.txt')).join('\n')+read('seite/symbole/LIZENZ-lucide.txt')+read('LICENSE');
 const html=read('seite/index.html').replace('<body>','<body class="demo">')
+  .replace('      Grill Studio\n', '      <span>Grill Studio<a class="legal" href="https://alexispap.github.io/grill-studio-skill/install/terms/">Info &amp; privacy</a></span>\n')
   .replace('<title>grill-studio</title>','<title>Grill Studio · Interactive demo</title>')
   .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>'<style>'+(file.includes('schriften')?css:read('seite/'+file))+'</style>')
   .replace('<script type="module" src="studio.js"></script>',()=>`<style>${read('demo/demo.css')}</style>

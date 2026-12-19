@@ -41,6 +41,7 @@ Für Grill Studio gilt vor den Referenztexten: Bewahre bestehende Entscheidungen
 ## Ablauf
 
 1. **Vorhaben finden**: Jeder Ordner unter `docs/blueprints/` ist ein Vorhaben, das schon begonnen wurde; sein Name steht in `blueprint.json` unter `vorhaben`. Meint die Idee eines davon, nimm genau diesen Namen. Sonst leite einen neuen ab, zwei bis drei Wörter.
+   - Verwende nur ein vertrauenswürdiges, vom Nutzer gewähltes Arbeitsprojekt. Zeige vor der ersten Antwort den Speicherort in der lokalen Ansicht. Bei einem falschen Ziel stoppen. Keine echten Zugangsdaten oder sensiblen Beispieldaten anfordern. Bei einem Speicherfehler konkret benennen, was noch fehlt. Vorhandene HTML- und Markdown-Exporte werden beim erneuten Export unter `backups/` gesichert. Die Sicherung enthält keinen früheren JSON-Arbeitsstand. Vor dem Teilen nur die gewünschten Dateien auswählen und sichtbare Inhalte prüfen.
 2. **Studio öffnen**: `studio_open` mit `vorhaben` und `idee` (die Idee in den Worten der Nutzer:in). Gib die URL als eine Zeile im Chat aus. Ergänze bei englischsprachigen Vorhaben den URL-Parameter `lang=en` auch beim Öffnen der Vorschau.
    - **Desktop-App**, erkennbar am Werkzeug `preview_start` des Browser-Bereichs (`mcp__Claude_Browser__preview_start`, geladen oder nur dem Namen nach bekannt): setz `standardbrowser: false` und öffne die URL danach mit `preview_start` (`url`) im Browser-Bereich neben dem Chat.
    - **Terminal**: `studio_open` öffnet die Seite selbst im Standardbrowser.
