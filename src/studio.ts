@@ -3,8 +3,8 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { RequestHandlerExtra } from '@modelcontextprotocol/sdk/shared/protocol.js';
 import type { ServerNotification, ServerRequest } from '@modelcontextprotocol/sdk/types.js';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import { z } from 'zod';
 import { blueprintExportieren, EXPORTDATEIEN } from './export.js';
 import {
@@ -37,7 +37,7 @@ type LaufendeRunde = Laufend & { id: string; vorhaben: Vorhaben; beenden(ergebni
 /** Systemgrenzen des Studios; server.ts setzt die echten Werte, Tests eigene. */
 export type StudioOptionen = {
   /** Das Repo, in dem gegrillt wird; die Blueprints liegen dort unter docs/blueprints/. */
-  repo: string;
+  repo: string | undefined;
   /** Port der Seite auf 127.0.0.1; 0 (Standard) heißt: ein freier Port. */
   port?: number;
   /** Öffnet die Seite im Standardbrowser. Fehlt es, öffnet das Studio keinen Browser. */
@@ -51,7 +51,9 @@ export type StudioOptionen = {
 
 export function erstelleStudio({ repo, port = 0, imBrowserOeffnen, fortschrittAlleMs = 15_000 }: StudioOptionen) {
   const mcp = new McpServer({ name: 'grill-studio', version: JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version });
-  const ablage = erstelleAblage(repo);
+  // Portable Plugins starten im Paketordner. Die Sitzung bleibt an genau ein Projekt gebunden.
+  const projektErforderlich = repo === undefined;
+  let ablage = repo === undefined ? undefined : erstelleAblage(repo);
   let start: Promise<Seite> | undefined;
   let seite: Seite | undefined;
   let vorhaben: Vorhaben | undefined;
@@ -99,6 +101,9 @@ export function erstelleStudio({ repo, port = 0, imBrowserOeffnen, fortschrittAl
       description:
         'Startet die Studio-Seite auf 127.0.0.1 an einem freien Port, öffnet sie im Standardbrowser, sofern sie nicht schon offen ist, und gibt ihre URL zurück. Zu Beginn des Grillings aufrufen und erneut, wenn die Seite geschlossen wurde.',
       inputSchema: {
+        ...(projektErforderlich ? {
+          projektordner: z.string().describe('Absoluter Pfad des aktuell geöffneten Arbeitsprojekts aus dem Client. Niemals den Plugin-Ordner verwenden.'),
+        } : {}),
         vorhaben: z.string().min(1).describe('Name des Vorhabens, z. B. „Team-Einladungen“'),
         idee: z.string().describe('Die Idee in einem Satz, wie die Nutzer:in sie genannt hat'),
         standardbrowser: z
@@ -108,6 +113,19 @@ export function erstelleStudio({ repo, port = 0, imBrowserOeffnen, fortschrittAl
       },
     },
     async (args) => {
+      if (projektErforderlich) {
+        const pfad = args.projektordner;
+        if (!pfad || !isAbsolute(pfad)) return fehler('Absoluter Projektordner erforderlich.');
+        const ziel = realpathSync(pfad);
+        const plugin = realpathSync(new URL('../', import.meta.url));
+        if (!statSync(ziel).isDirectory() || ziel === join(ziel, '..') || ziel === plugin || ziel.startsWith(plugin + sep)) {
+          return fehler('Wähle das geöffnete Projekt außerhalb der Plugin-Installation.');
+        }
+        if (repo && repo !== ziel) return fehler('Öffne für ein anderes Projekt eine neue Sitzung.');
+        repo = ziel;
+        ablage ??= erstelleAblage(ziel);
+      }
+      if (!ablage) return fehler('Projektordner fehlt.');
       const gewaehlt = await ablage.oeffnen(args.vorhaben, args.idee);
       if (laufend && laufend.vorhaben !== gewaehlt) {
         return fehler(
@@ -177,7 +195,7 @@ export function erstelleStudio({ repo, port = 0, imBrowserOeffnen, fortschrittAl
       // Scheitert das Speichern, gehen die Antworten trotzdem an Claude. Der Stand bleibt im Speicher,
       // das Speichern nach der nächsten Runde holt ihn nach.
       try {
-        await ablage.speichern(vorhabenDerRunde);
+        await ablage!.speichern(vorhabenDerRunde);
       } catch (grund) {
         return json({ ...ergebnis, speicherfehler: (grund as Error).message });
       }
@@ -235,7 +253,7 @@ export function erstelleStudio({ repo, port = 0, imBrowserOeffnen, fortschrittAl
     if ('status' in runde) return runde;
     runde.schreibt = true;
     const { ordner, stand } = runde.vorhaben;
-    const dateien = EXPORTDATEIEN.map((datei) => relative(repo, join(ordner, datei)).split(sep).join('/'));
+    const dateien = EXPORTDATEIEN.map((datei) => relative(repo!, join(ordner, datei)).split(sep).join('/'));
     const ergebnis: Rundenergebnis = { art: 'passtSo', dateien };
     try {
       const danach = { ...stand, runden: [...stand.runden, { daten: runde.daten, ergebnis }] };

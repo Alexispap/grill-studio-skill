@@ -1,0 +1,39 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "grill-studio-lite",
+  "version": "2.1.0",
+  "description": "For founders, designers and developers. Work through one product decision at a time, compare the consequences, check exceptions and finish with a brief you can copy. This chat edition has no browser preview or file export.",
+  "author": {
+    "name": "Alexis Papathanassopoulos"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/Alexispap/grill-studio-skill",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Grill Studio Lite",
+        "shortDescription": "Plan a product in chat",
+        "longDescription": "For founders, designers and developers. Work through one product decision at a time, compare the consequences, check exceptions and finish with a brief you can copy. This chat edition has no browser preview or file export.",
+        "category": "Developer Tools",
+        "defaultPrompt": [
+          "Plan a shared repair calendar with me.",
+          "Help me decide who can approve a booking."
+        ],
+        "websiteURL": "https://alexispap.github.io/grill-studio-skill/install/",
+        "supportURL": "https://github.com/Alexispap/grill-studio-skill/issues",
+        "termsOfServiceURL": "https://alexispap.github.io/grill-studio-skill/install/terms/",
+        "privacyPolicyURL": "https://alexispap.github.io/grill-studio-skill/install/privacy/",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "brandColor": "#AF391D"
+      },
+      "review": {
+        "prompts": [
+          "Plan a neighborhood tool library in chat. Ask one question at a time.",
+          "Only members can borrow. Visitors must also be allowed to borrow without joining. Check for conflicts.",
+          "Summarize what we decided and flag unresolved questions."
+        ]
+      }
+    }
+  }
+}

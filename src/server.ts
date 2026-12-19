@@ -5,7 +5,7 @@ import { erstelleStudio } from './studio.js';
 
 // Claude Code startet den Server im Projektordner und nennt ihn zusätzlich in CLAUDE_PROJECT_DIR.
 const studio = erstelleStudio({
-  repo: process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
+  repo: process.argv.includes('--project-required') ? undefined : process.env.CLAUDE_PROJECT_DIR ?? process.cwd(),
   imBrowserOeffnen: imStandardbrowserOeffnen,
 });
 

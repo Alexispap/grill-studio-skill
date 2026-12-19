@@ -1,0 +1,32 @@
+{
+  "name": "alexispap-skills",
+  "interface": {
+    "displayName": "Alexis Papathanassopoulos"
+  },
+  "plugins": [
+    {
+      "name": "grill-studio",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "grill-studio-lite",
+      "source": {
+        "source": "local",
+        "path": "./plugins/grill-studio-lite"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

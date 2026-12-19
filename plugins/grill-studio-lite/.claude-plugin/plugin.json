@@ -1,0 +1,10 @@
+{
+  "name": "grill-studio-lite",
+  "version": "2.1.0",
+  "description": "For founders, designers and developers. Work through one product decision at a time, compare the consequences, check exceptions and finish with a brief you can copy. This chat edition has no browser preview or file export.",
+  "author": {
+    "name": "Alexis Papathanassopoulos"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/Alexispap/grill-studio-skill"
+}

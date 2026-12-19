@@ -192,3 +192,26 @@ it('liefert die Referenzen für die Fragerunden mit den Urheberhinweisen mit', (
   expect(lesen('THIRD_PARTY.md')).toContain('Matt Pocock');
   expect(lesen('LICENSE')).toContain('Copyright (c) 2026 Alexis Papathanassopoulos');
 });
+
+it('bindet das portable Plugin an das Arbeitsprojekt und schützt den Installationsordner', async () => {
+  const konfig = JSON.parse(lesen('mcp.json')).mcpServers['grill-studio'];
+  const client = new Client({ name: 'codex-test', version: '1' });
+  await client.connect(new StdioClientTransport({
+    command: process.execPath,
+    args: konfig.args.map((a: string) => a.replace('${PLUGIN_ROOT}', wurzel.replace(/\/$/, ''))),
+    cwd: wurzel,
+  }));
+  const projekt = mkdtempSync(join(tmpdir(), 'studio-projekt-'));
+  aufraeumen.push(async () => {
+    await client.close();
+    rmSync(projekt, { recursive: true, force: true });
+  });
+  const start = (projektordner?: string) => client.callTool({
+    name: 'studio_open', arguments: { vorhaben, idee, standardbrowser: false, projektordner },
+  });
+  for (const pfad of [undefined, '.', wurzel, join(wurzel, 'dist')]) {
+    expect((await start(pfad)).isError).toBe(true);
+  }
+  expect((await start(projekt)).isError).toBeFalsy();
+  expect((await start(tmpdir())).isError).toBe(true);
+});

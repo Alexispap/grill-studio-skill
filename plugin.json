@@ -1,0 +1,23 @@
+{
+  "name": "grill-studio",
+  "version": "2.1.0",
+  "description": "Plane eine App mit Fragekarten. Schon vor der Auswahl siehst du, wie jede Antwort den Entwurf verändert.",
+  "author": {
+    "name": "Alexis Papathanassopoulos"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/Alexispap/grill-studio-skill",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Grill Studio",
+        "shortDescription": "Plan with live previews",
+        "category": "Developer Tools",
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "brandColor": "#AF391D"
+      }
+    }
+  },
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+}

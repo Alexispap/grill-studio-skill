@@ -11,6 +11,11 @@
       "name": "grill-studio",
       "source": "./",
       "description": "Plane eine App mit anklickbaren Fragen und einer Vorschau im Browser."
+    },
+    {
+      "name": "grill-studio-lite",
+      "source": "./plugins/grill-studio-lite",
+      "description": "For founders, designers and developers. Work through one product decision at a time, compare the consequences, check exceptions and finish with a brief you can copy. This chat edition has no browser preview or file export."
     }
   ]
 }

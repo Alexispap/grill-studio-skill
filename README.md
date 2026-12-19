@@ -1,8 +1,8 @@
-# Grill Studio 2.0
+# Grill Studio 2.1
 
 ![Grill Studio – Preview each choice in a live sketch. A selected answer points to the button it changes in a bicycle repair booking app.](docs/grill-studio-github.jpg)
 
-[Try the interactive demo](https://alexispap.github.io/grill-studio-skill/) · [Watch the 20-second walkthrough](docs/grill-studio.mp4)
+[Install for Codex](https://alexispap.github.io/grill-studio-skill/install/) · [Install for Claude Code](https://alexispap.github.io/grill-studio-skill/install/#claude) · [Try the interactive demo](https://alexispap.github.io/grill-studio-skill/) · [Watch the 20-second walkthrough](docs/grill-studio.mp4)
 
 **See what a product decision changes before you make it.** Grill Studio turns an interview into a live sketch. Preview an answer, compare the result, then decide. If you change your mind later, the studio brings back the questions that depend on your choice.
 
@@ -10,44 +10,56 @@ Grill Studio builds on Matt Pocock’s [grilling](https://github.com/mattpocock/
 
 Open `pages/index.html` in your browser to explore three offline examples. Try requiring approval at the Repair Café, compare contrasting workout designs or see why open links and editor access conflict in a team. No account or installation is required. The full plugin includes the skill and the local preview server. For chat interviews only, see [Standalone skill](#standalone-skill). Ask questions in your preferred language. Switch between English and German in the toolbar. This changes the controls and leaves your content intact.
 
-```text
-/plugin install grill-studio --marketplace Alexispap/grill-studio-skill
-```
-
 ![A repair café booking form, two possible answers and a live preview of the team approval option.](docs/vorschau.jpg)
 
-## Try it
+## Install
 
-Imagine a repair café. Can guests book a time slot immediately, or does the team need to approve each request? In the example above, previewing **The team approves** changes the button from **Book my spot** to **Send request**. You can see the effect before you click.
+Choose one route per app. The full studio requires Node.js 20+ and a client that supports local MCP servers. The server comes prebuilt. Start a new session in your project after installing. If you previously added the server manually, avoid running a second copy.
 
-You need [Claude Code](https://code.claude.com/docs/en/setup) with a signed-in account and [Node.js](https://nodejs.org/) 20 or later. Run the install command above in Claude Code. It uses [this repository as a plugin marketplace](https://code.claude.com/docs/en/plugins/install). Start a new session in the project where you want to save the plan, then try this prompt.
+### Codex
 
-```text
-/grill-studio:grill-studio Help me plan a booking app for a repair café. Guests should be able to choose a time slot.
+Run in a terminal with the Codex CLI. Skip the first line if the marketplace is already configured.
+
+```sh
+codex plugin marketplace add Alexispap/grill-studio-skill &&
+codex plugin add grill-studio@alexispap-skills
 ```
 
-If your version of Claude Code doesn't support the one-step install, run these two commands instead.
+Try `$grill-studio Plan a booking app for a repair café.`
+
+### Claude Code with the short command
+
+On macOS or Linux with Git and the default Claude directory, install the full studio as a [personal skill with a plugin](https://code.claude.com/docs/en/plugins/create). The destination must be new or empty. If your administrator blocks skills-directory plugins, use the marketplace instead.
+
+```sh
+git clone --depth 1 --branch claude-short https://github.com/Alexispap/grill-studio-skill.git ~/.claude/skills/grill-studio
+```
+
+Try `/grill-studio Plan a booking app for a repair café.` The [short-command ZIP](https://github.com/Alexispap/grill-studio-skill/releases/latest/download/Grill-Studio-Short.zip) has the same layout. Extract it under your Claude skills directory.
+
+### Claude Code marketplace
+
+Run each line separately in Claude Code. Some Claude Code versions run npm ci automatically for the repository lockfile. The short installation avoids that download. Marketplace skills include the plugin name to prevent collisions.
 
 ```text
 /plugin marketplace add Alexispap/grill-studio-skill
 /plugin install grill-studio@alexispap-skills
 ```
 
-To try the plugin [for one session](https://code.claude.com/docs/en/plugins/create), [download the complete plugin](https://github.com/Alexispap/grill-studio-skill/releases/latest/download/Grill-Studio.zip), unzip it and run the following command in your terminal. Replace the example path with the folder containing `.claude-plugin`, `dist` and `seite`. The plugin comes prebuilt.
+Try `/grill-studio:grill-studio Plan a booking app for a repair café.`
 
-```sh
-claude --plugin-dir "/path/to/grill-studio"
-```
+### Grill Studio Lite
 
-## Codex
+For a chat-only interview with a copyable Markdown brief, choose `grill-studio-lite@alexispap-skills` in the same marketplace instead. Use `$grill-studio-lite` in Codex or `/grill-studio-lite:grill-studio-lite` in Claude Code. Lite has no server, file access or browser preview. [Download Lite](https://github.com/Alexispap/grill-studio-skill/releases/latest/download/Grill-Studio-Lite.zip).
 
-Download the [full release](https://github.com/Alexispap/grill-studio-skill/releases/latest/download/Grill-Studio.zip) and keep the extracted folder in a stable location. From the extracted `grill-studio` directory, register the local server with the Codex CLI.
+### Updates
 
-```sh
-codex mcp add grill-studio -- node "$PWD/dist/studio-server.js"
-```
+- For [Claude marketplace updates](https://code.claude.com/docs/en/plugins/install), open `/plugin`, choose Marketplaces → alexispap-skills and turn on auto-update. Run `/reload-plugins` or restart.
+- For the Git-based short command, run `git -C ~/.claude/skills/grill-studio pull --ff-only`. For ZIP installs, replace the extracted version with the new release after preserving local edits.
+- For Codex, run `codex plugin marketplace upgrade alexispap-skills && codex plugin add grill-studio@alexispap-skills`. Substitute the Lite name if needed.
+- Optional weekly updates on macOS and Linux are available through [the update script](scripts/update.sh). Schedule `sh /absolute/path/to/scripts/update.sh codex` with your own scheduler using your normal CLI environment. Choose `lite` or `short` for those installations. Only schedule this if you trust future releases. Nothing is scheduled by default.
 
-Install the skill below as well. If you already have Grill Studio, update your existing server and skill together and avoid duplicate registrations. Start a fresh Codex session in your project and ask it to use `$grill-studio` with your idea.
+[Privacy](https://alexispap.github.io/grill-studio-skill/install/privacy/) · [License](LICENSE) · [Support](https://github.com/Alexispap/grill-studio-skill/issues)
 
 ## Standalone skill
 
