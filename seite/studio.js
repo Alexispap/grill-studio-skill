@@ -249,22 +249,30 @@ function compare(e){
   const base=ansicht.skizze?.entwurf;
   if(!base)return;
   const d=sheet(e.frage);
+  d.classList.add('duett');
   const grid=h('div',{class:'alternatives'});
   const selected=ansicht.gewaehlt.get(e.id);
-  const current=selected&&'option' in selected?selected.option:imEntwurf(e);
-  for(const o of [...e.optionen].sort((a,b)=>Number(b.key===current)-Number(a.key===current))){
+  const current=fixiert ?? (selected?('option' in selected?selected.option:null):imEntwurf(e));
+  for(const [index,o] of e.optionen.entries()){
     const plan=entwurfMit(base,gewaehlteOptionen({entscheidung:e.id,option:o.key}));
     const deps=impact(e,o.key);
     const issue=conflict(e.id,o.key);
-    grid.append(h('article',{},
-      h('small',{},o.key===current?lang('Im Entwurf','In the draft'):lang('Alternative','Alternative')),
-      h('h3',{},o.name),mock(plan,e.id),
+    const view=mock(plan,e.id);
+    grid.append(h('article',{'data-current':String(o.key===current)},
+      h('div',{class:'duett-title'},
+        h('span',{'aria-hidden':'true'},String.fromCharCode(65+index)),
+        h('h3',{},o.name),
+        o.key===current?h('small',{},fixiert!==null?lang('Vorschau','Preview'):lang('Im Entwurf','In draft')):null),
+      view.dataset.window?view:null,
+      !view.dataset.window && !plan.steckbrief.some(s=>s.entscheidung===e.id) && !o.abwaegung
+        ? h('p',{},lang('Keine eigene Ansicht für diese Option','No separate view for this option')):null,
       ...plan.steckbrief.filter(s=>s.entscheidung===e.id).map(s=>h('p',{},s.text)),
       o.abwaegung?h('p',{},o.abwaegung):null,
       deps?h('p',{},lang('Erneut prüfen · ','Review · ')+deps):null,
       issue?h('p',{role:'alert'},issue):null,
-      action(lang('In Vorschau öffnen','Preview this'),()=>{
+      action(lang('Ausprobieren','Preview')+' · '+String.fromCharCode(65+index),()=>{
         d.close();vergleichenAktiv=true;zeichnen();ausprobieren(o.key);
+        /** @type {HTMLButtonElement | null} */ (dock.querySelector('.bestaetigen'))?.focus();
       },'primary')));
   }
   d.append(grid);
@@ -717,6 +725,10 @@ function zeichnen() {
   if(count && !overview)count.textContent=answered+'/'+eintraege.length;
   gliederungEl.style.setProperty('--progress',answered*100/Math.max(1,eintraege.length)+'%');
   document.body.classList.toggle('interview',!!karte && !fertig && !nurAnsicht && !overview);
+  if(karte && !overview && !nurAnsicht && !fertig && eintraege.length){
+    gliederungEl.prepend(h('div',{class:'folio-project'},
+      h('small',{},lang('Projekt','Project')),h('strong',{},ansicht.vorhaben),h('p',{},ansicht.idee)));
+  }
   const neuerFokus = runde && karte && `${runde.runde}:${karte.id}` !== ansicht.fokus;
   if (neuerFokus) {
     ansicht.fokus = `${runde.runde}:${karte.id}`;
@@ -962,6 +974,7 @@ function fragekarte(runde) {
   const wahl = ansicht.gewaehlt.get(e.id);
   const entwurf = e.blatt === 'gestaltung' && !ansicht.skizze?.alteFassung ? ansicht.skizze?.entwurf : undefined;
   const mitBild = entwurf?.gestaltung ? entwurf : null;
+  const inlineIntro = !overview && e.mehr.trim().length <= 220;
   const optionen = e.optionen.map((o, i) => {
     const marken = [o.key === e.vormarkiert ? t('Bisher') : '', o.key === e.empfehlung ? t('Empfehlung') : ''].filter(Boolean);
     return h(
@@ -993,11 +1006,11 @@ function fragekarte(runde) {
         ansicht.vorschau = null;
         zeichnen();
         /** @type {HTMLElement | null} */ (dock.querySelector('button.modus'))?.focus();
-      }}, t('Vergleichen')),
-      ansicht.skizze ? action(lang('Varianten','Side by side'),()=>compare(e),'variants') : null,
+      }}, lang('Vorschau','Preview')),
+      ansicht.skizze ? action(lang('A/B-Vergleich','Compare A/B'),()=>compare(e),'variants') : null,
       zuPruefen(e.id) ? h('span', { class: 'marke-zustand zu-pruefen' }, t('Zu prüfen')) : null,
       ansicht.zurueckgestellt.includes(e.id) ? h('span', { class: 'marke-zustand' }, t('Zurückgestellt')) : null,
-      e.mehr.trim()
+      e.mehr.trim() && (!inlineIntro || e.optionen.some(o=>o.abwaegung))
         ? h(
             'button',
             {
@@ -1013,9 +1026,10 @@ function fragekarte(runde) {
           )
         : null,
     ),
-    speicherHinweis(),
     h('h2', { class: e.frage.length>75?'frage long-question':'frage' }, e.frage),
+    !ansicht.mehr && inlineIntro && e.mehr.trim() ? h('p',{class:'intro'},e.mehr) : null,
     ansicht.mehr ? h('p', { class: 'mehr' }, e.mehr,...e.optionen.filter(o=>o.abwaegung).map(o=>h('span',{class:'trade'},o.name+' · '+o.abwaegung))) : null,
+    speicherHinweis(),
     h('div', { class: mitBild ? 'optionen kacheln' : 'optionen', role: 'group', 'aria-label': t('Optionen') }, ...optionen),
     h(
       'div',
