@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Grill Studio · Codex & Claude Code</title>
+<meta name="description" content="Turn product decisions into a live sketch in Codex or Claude Code. Choose a full local studio or a lightweight chat interview.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f9f7ef;color:#212e29;font:17px/1.55 system-ui}main{max-width:1070px;margin:auto;padding:28px 5%}header,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}a{color:#883617;text-underline-offset:4px}header b{font:700 23px Georgia}header b:before{content:'✳';margin-right:9px;color:#ba481b}article{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;margin:68px 0 42px}h1{font:500 clamp(43px,5.6vw,74px)/1.01 Georgia;letter-spacing:-.05em;margin:0}em{color:#ae3e19}img{width:100%;border-radius:8px;box-shadow:0 12px 40px #4e391521}h2{font:500 32px Georgia;letter-spacing:-.03em;margin:0}section{border-radius:22px;background:#fff;padding:clamp(18px,4vw,36px);box-shadow:0 6px 26px #472e0e0a}button{background:#e8eee8;color:inherit;font:600 16px system-ui;border:none;border-radius:12px;padding:13px 20px;cursor:pointer}button[aria-pressed=true],#copy{background:#203c31;color:white}button:hover{box-shadow:inset 0 0 0 2px #c46b44}:focus-visible{outline:3px solid #d66326;outline-offset:3px}.row{justify-content:flex-start}pre,code{overflow-wrap:anywhere;white-space:pre-wrap;font:15px/1.6 ui-monospace,monospace}pre{background:#f6f5ee;padding:18px;border-radius:10px}summary{cursor:pointer;color:#883617}details{margin-top:22px}footer{font-size:14px;margin:42px 0}#launch{background:#f7ecdf;padding:4px 8px}#copy{padding:9px 14px;font-size:14px}small{display:block;color:#546258}#note{margin-bottom:0}
+@media(max-width:740px){article{display:block;margin:40px 0 20px}img{max-width:480px}button{padding:11px 13px}header b{font-size:20px}body{font-size:16px}}
+</style>
+<main>
+<header><b>Grill Studio</b><a href="../">Try the demo ↗</a></header>
+<article><div><h1>See your idea<br><em>take shape.</em></h1><p>Preview a choice before you commit. Walk through the flow, then take home a working HTML sketch and a project brief.</p><small>Version 2.1 · Local preview · Node.js 20+</small></div>
+<a href="../"><img src="preview.jpg" alt="Try the repair café demo and see how team approval changes the booking screen"></a></article>
+<section>
+<div class="row" role="group" aria-label="Choose your app"><button data-app="codex" aria-pressed="true">Codex</button><button data-app="claude" aria-pressed="false">Claude Code</button></div>
+<p id="intro">Run in your terminal with the Codex CLI installed.</p>
+<pre id="cmd">codex plugin marketplace add Alexispap/grill-studio-skill &amp;&amp;
+codex plugin add grill-studio@alexispap-skills</pre>
+<div class="row"><button id="copy">Copy command</button><small id="status" role="status"></small></div>
+<p>Start a new session in your project and try</p>
+<code id="launch">$grill-studio Plan a booking app for a repair café.</code>
+<p id="note">Already using a manually registered server? Keep a single installation to avoid duplicates.</p>
+<details><summary>Prefer the Claude Code marketplace?</summary><p>Choose just one Claude installation. In Claude Code run each line separately.</p>
+<pre>/plugin marketplace add Alexispap/grill-studio-skill
+/plugin install grill-studio@alexispap-skills</pre>Restart and use <code>/grill-studio:grill-studio</code>. In <code>/plugin</code> select Marketplaces → alexispap-skills to enable automatic updates.</details>
+<details><summary>Only want a chat interview? Install Lite</summary><p>Lite asks one question at a time and produces a copyable brief. No local server, browser or file export. Choose your terminal command.</p>
+<b>Codex</b><pre>codex plugin marketplace add Alexispap/grill-studio-skill &amp;&amp;
+codex plugin add grill-studio-lite@alexispap-skills</pre>
+<b>Claude Code</b><pre>claude plugin marketplace add Alexispap/grill-studio-skill &amp;&amp;
+claude plugin install grill-studio-lite@alexispap-skills</pre>
+Use <code>$grill-studio-lite</code> or <code>/grill-studio-lite:grill-studio-lite</code>. Skip the first line if the marketplace is already installed.</details>
+<details><summary>Updates and downloads</summary><p>For Codex, refresh the marketplace and reinstall your edition. For the short Claude command, pull the new version into the personal skill folder.</p>
+<pre>codex plugin marketplace upgrade alexispap-skills &amp;&amp;
+codex plugin add grill-studio@alexispap-skills</pre>
+<pre>git -C ~/.claude/skills/grill-studio pull --ff-only</pre>
+<a href="https://github.com/Alexispap/grill-studio-skill/releases/latest">Download ZIP files</a></details>
+</section>
+<footer>Grill Studio by Alexis Papathanassopoulos <a href="https://github.com/Alexispap/grill-studio-skill">GitHub</a> <a href="https://github.com/Alexispap/grill-studio-skill/issues">Support</a> <a href="privacy/">Privacy</a> <a href="terms/">License</a></footer>
+<noscript>For Claude Code use the marketplace instructions above.</noscript>
+</main>
+<script>
+const $=id=>document.getElementById(id),defaults=['cmd','intro','launch','note'].map(id=>$(id).textContent)
+function select(app){
+document.querySelectorAll('[data-app]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.app===app)))
+const values=app==='claude'?['git clone --depth 1 --branch claude-short https://github.com/Alexispap/grill-studio-skill.git ~/.claude/skills/grill-studio','Run in a terminal with Git installed. This adds the full studio as a personal Claude Code skill on macOS or Linux.','/grill-studio Plan a booking app for a repair café.','Requires personal skills-directory plugins and the default Claude folder. Skip this if you already use the marketplace edition.']:defaults
+;['cmd','intro','launch','note'].forEach((id,i)=>$(id).textContent=values[i])
+$('status').textContent=''
+}
+document.querySelectorAll('[data-app]').forEach(b=>b.onclick=()=>select(b.dataset.app))
+if(location.hash==='#claude')select('claude')
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('status').textContent='Copied'}catch{$('status').textContent='Select the command above and copy it manually.'}}
+</script></html>
