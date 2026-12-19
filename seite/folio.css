@@ -1,0 +1,112 @@
+/* Folio — the workspace and the project have independent typography and palettes. */
+body:is(.interview,.demo,.reader,.result){
+ --f-ui:'Nunito',system-ui,sans-serif;--flaeche:#f9f6ec;--papier:#efeadd;--flaeche2:#efeadd;
+ --text:#29241e;--leise:#70695f;--rotstift:#a13c22;--linie:#dad4c7;--edge:#dad4c7;
+ --accent-wash:#f6e8d9;--wahl-grund:#a13c22;--wahl-text:#fffaf0;font-weight:600
+}
+@media(prefers-color-scheme:dark){
+ body:is(.interview,.demo,.reader,.result){
+ --flaeche:#201e1c;--papier:#302d29;--flaeche2:#39332e;--text:#fff8ea;--leise:#c7bcac;--rotstift:#ffac88;--linie:#514c44;--edge:#686053;
+ --accent-wash:#422e24;--wahl-grund:#ffac88;--wahl-text:#28190e}
+}
+:is(.interview,.reader,.demo,.result) .app .papier{background:var(--flaeche)}
+.app .kopf .marke{font:600 25px/1 var(--f-frage);letter-spacing:-.05em}
+.app .kopf .umschalter,.app .kopf .tools .try-flow{border-radius:24px;background:var(--papier);color:var(--text);border:0;font-weight:750}
+.app .kopf .umschalter[aria-expanded=true]{background:var(--text);color:var(--flaeche)}
+.app .kopf .tools select{font-family:var(--f-ui);font-weight:700}
+.app .karte .frage,.werkstatt h2{font-weight:480;letter-spacing:-.048em;text-wrap:balance;line-height:1.09}
+.app .karte .rundennr,.folio-project small,.duett-title small{font:600 12px/1.5 var(--f-mono);text-transform:uppercase;letter-spacing:.065em;color:var(--rotstift)}
+.karte .intro,.karte .mehr{font:560 16px/1.46 var(--f-ui);max-width:48ch;color:var(--leise);margin:0 0 24px}
+.app .karte-kopf .variants{background:var(--papier);border-radius:20px;font-weight:780;padding:6px 13px;color:var(--text)}
+.app .karte-kopf .variants:hover{background:var(--accent-wash);color:var(--rotstift)}
+.app .karte .option:not(.kachel){padding:14px 44px 14px 48px;justify-content:center;gap:4px;min-height:80px;border:1px solid var(--edge);border-radius:13px}
+.app .karte .option:not(.kachel) .ziffer{position:absolute;left:15px;top:50%;transform:translateY(-50%);border:0;border-radius:50%;background:var(--papier);font:600 12px/23px var(--f-mono);color:var(--text)}
+.app .karte .option:not(.kachel):after{content:'';position:absolute;right:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center;border:1px solid var(--edge)}
+.app .karte .option:not(.kachel) .name{font:800 18px/1.23 var(--f-ui);letter-spacing:-.025em;padding:0;max-width:100%}
+.app .karte .option:not(.kachel) .empfehlung{position:static;font:700 11px/1.25 var(--f-ui);color:var(--rotstift);order:2}
+.app .karte .option:not(.kachel) .sample-value{font:560 14px/1.35 var(--f-ui);color:var(--leise)}
+.app .karte .option:not(.kachel):is(:hover,[aria-pressed=true]){border-color:var(--rotstift);background:var(--accent-wash);color:var(--text)}
+.app .karte .option:not(.kachel)[aria-pressed=true]:after{content:'✓';color:var(--wahl-text);background:var(--wahl-grund);border-color:transparent}
+.app .karte .bestaetigen:enabled{background:var(--wahl-grund);color:var(--wahl-text);border-radius:13px;font-weight:800}
+.app .karte .bestaetigen:enabled:after{content:' →';margin-left:10px}
+.app .karte .bestaetigen:enabled:hover,.werkstatt .primary:hover{background:var(--text);color:var(--flaeche)}
+.speicherort{color:var(--leise);margin-top:16px}
+.folio-project{overflow-wrap:anywhere;margin:0 0 32px 8px}
+.folio-project small{color:var(--leise)}
+.folio-project strong{display:block;font:500 26px/1.13 var(--f-frage);letter-spacing:-.04em;margin:10px 0}
+.folio-project p{font-size:14px;line-height:1.42;color:var(--leise);margin:0}
+@media screen and (min-width:1060px){
+ .interview .app{grid-template-columns:21% 42% 37%;max-width:1900px;margin:auto}
+ .interview.focus-mode .app{grid-template-columns:0 48% 52%}
+ .interview .app .kopf{padding-inline:4%;min-height:78px}
+ .interview .app :is(.buehne,.papier){display:contents}
+ .interview .app .gliederung{grid-area:2/1;width:100%;padding:clamp(28px,10vh,120px) 6% 20px 16%;overflow-wrap:anywhere}
+ .interview .app .seitenleiste{grid-area:2/1;min-width:0;border:0}
+ .interview .app .seitenleiste.offen,.interview .leiste-innen{width:100%}
+ .interview.focus-mode .app:has(.seitenleiste.offen){grid-template-columns:23% 40% 37%}
+ .interview .app .skizze{grid-area:2/3}
+ .interview .app .dock{grid-area:2/2;display:flex;flex-direction:column;min-width:0;padding:26px 6%}
+ .interview .app .karte{margin:auto 0;width:100%}
+ .interview .app .karte-kopf{gap:6px 10px}
+ .interview .app .rundennr{flex:1 0 auto;margin:0}
+ .interview .app .frage{font-size:clamp(38px,3.55vw,62px);max-width:19ch;margin:18px 0 22px}
+ .interview .app .frage.long-question{font-size:clamp(27px,2.2vw,40px)}
+ .interview .app .product-body{padding:24px 10% 24px 5%}
+ .interview .app .gliederung-kopf{margin:0 8px 18px;color:var(--leise)}
+ .interview .app .gliederung ol{counter-reset:chapter}
+ .interview .app .gliederung li{counter-increment:chapter}
+ .interview .app .gliederung li[aria-current]{background:none;font-weight:800}
+ .interview .app .gliederung li .symbol{display:grid;place-items:center;width:29px;height:29px;background:var(--papier);border:0;box-shadow:none;font:600 12px var(--f-mono)}
+ .interview .app .gliederung li .symbol:before{content:counter(chapter,decimal-leading-zero)}
+ .interview .app .gliederung li:is([data-zustand=entschieden],:has(.antwort-zeile)) .symbol:before{content:'✓'}
+ .interview .app .gliederung li[aria-current] .symbol{background:var(--wahl-grund);color:var(--wahl-text)}
+ .interview .app .karte-fuss{margin-top:10px}
+ .interview .app .karte-fuss .folge{height:auto;max-height:4.5em;width:100%}
+ .interview .app .karte-fuss .punkte{width:auto;order:-1}
+ .interview .app .karte-fuss .bestaetigen{order:0;margin-left:auto;width:auto;padding-inline:20px;font-size:15px}
+}
+.werkstatt:has(.alternatives){width:min(1100px,96vw);padding:clamp(14px,3vw,38px)}
+.werkstatt .alternatives{gap:16px}
+.alternatives article{background:var(--flaeche);border-radius:18px;border:1px solid var(--edge);padding:clamp(12px,1.4vw,24px)}
+.alternatives article[data-current=true]{border-color:var(--rotstift);box-shadow:0 0 0 1px var(--rotstift);background:var(--accent-wash)}
+.duett-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.duett-title span{background:var(--text);color:var(--flaeche);padding:8px 12px;border-radius:9px;font:600 15px var(--f-mono)}
+.duett-title h3{margin:0;letter-spacing:-.025em}
+.duett-title small{margin-left:auto}
+.alternatives article .primary{border-radius:12px;font-weight:800}
+.alternatives article>p{margin:6px 0}
+.alternatives article .mini{padding:0;background:none}
+@media(max-width:1059px){
+ .app .kopf .marke{font-size:19px}
+ .app .kopf .marke svg{width:25px;height:25px}
+ .app .karte-kopf{flex-wrap:wrap;gap:5px}
+ .app .karte-kopf .rundennr{margin-right:auto;font-size:11px}
+ .app .karte .intro{font-size:14px;margin-bottom:12px}
+ .app .karte .frage{font-size:clamp(26px,4vw,36px)}
+ .app .karte .frage.long-question{font-size:21px}
+ .app .dock{background:var(--flaeche);box-shadow:none}
+}
+@media(max-width:680px){
+ .app .karte .optionen:not(.kacheln){grid-template-columns:1fr;gap:8px}
+ .app .karte .option:not(.kachel){padding:10px 42px 10px 14px;min-height:56px}
+ .app .karte .option:not(.kachel) .name{font-size:16px}
+ .app .karte .option:not(.kachel) .sample-value{font-size:13px}
+ .app .karte-kopf .variants{padding-inline:8px}
+ .app .karte .rundennr{letter-spacing:0}
+ .app .karte .frage{margin:10px 0}
+ .app .karte .bestaetigen:enabled:after{display:none}
+}
+@media(min-width:1060px){
+ .interview .app .karte .sample-value{display:block;opacity:1}
+ .interview .app .speicherort{margin:0 0 18px;font-size:12px}
+ .interview .app .speicherort span{font-size:11px}
+}
+@media(min-width:1060px) and (max-height:790px){
+ .interview .app .frage{font-size:clamp(32px,3vw,42px);margin:14px 0}
+ .interview .app .frage.long-question{font-size:26px}
+ .interview .app .karte .intro{margin-bottom:14px}
+ .interview .app .karte .option:not(.kachel){padding-block:10px;min-height:70px}
+}
+.duett header{position:sticky;top:0;z-index:2;background:var(--flaeche);padding-block:12px}
+.duett.werkstatt[open]{padding-block-start:0}
+.duett .alternatives article>p[role=alert]{color:var(--rotstift);font-weight:800}

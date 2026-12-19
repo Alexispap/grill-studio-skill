@@ -798,7 +798,7 @@ it('English comparison previews without posting and keeps chosen answers across 
     page.on('request', request => { if (request.method() === 'POST') submissions.push(request.url()); });
     await page.goto(url + '?lang=en&mode=direct');
     const ergebnis = s.runde(runde1);
-    await page.getByText('Compare',{exact:true}).click();
+    await page.getByRole('button',{name:'Preview',exact:true}).click();
     const custom = page.getByRole('button', {name:'Custom answer'});
     await custom.click();
     await page.getByRole('textbox').fill('Only on weekends');
@@ -807,6 +807,10 @@ it('English comparison previews without posting and keeps chosen answers across 
     expect(await page.getByRole('textbox').inputValue()).toBe('Only on weekends');
     await page.locator('[data-option=approve]').click();
     await page.waitForTimeout(360);
+    await page.getByRole('button',{name:'Compare A/B'}).click();
+    expect(await page.locator('.alternatives article[data-current=true] h3').innerText()).toBe('Alle, Admin gibt frei');
+    await page.keyboard.press('Escape');
+    expect(await page.locator('[data-option=approve]').getAttribute('aria-pressed')).toBe('true');
     expect(submissions).toEqual([]);
     await page.getByText('Use this answer').click();
     await page.getByText('Wie kommt die Einladung an?',{exact:true}).waitFor();
@@ -814,7 +818,7 @@ it('English comparison previews without posting and keeps chosen answers across 
     await page.getByText('Zurück',{exact:true}).click();
     expect(await page.locator('[data-option=approve]').getAttribute('aria-pressed')).toBe('true');
     await page.locator('#sprache').click();
-    await page.getByText('Compare',{exact:true}).click();
+    await page.getByRole('button',{name:'Preview',exact:true}).click();
     await page.locator('[data-option=admins]').click();
     await page.locator('[data-option=code]').click();
     await page.locator('[data-option=board]').click();

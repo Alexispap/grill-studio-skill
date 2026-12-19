@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "grill-studio-lite",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "For founders, designers and developers. Work through one product decision at a time, compare the consequences, check exceptions and finish with a brief you can copy. This chat edition has no browser preview or file export.",
   "author": {
     "name": "Alexis Papathanassopoulos"

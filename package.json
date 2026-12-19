@@ -1,6 +1,6 @@
 {
   "name": "grill-studio",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "private": true,
   "description": "Visuelles Grilling: Antworten anklicken, während ein Blueprint des Vorhabens entsteht.",
   "type": "module",

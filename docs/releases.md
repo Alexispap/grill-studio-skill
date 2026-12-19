@@ -5,9 +5,9 @@
 For releases starting with 2.1.1 use a current GitHub CLI. Download the ZIP files and SHA256SUMS from the same release. Run the following in their directory, replacing the version or filename as needed.
 
 ```sh
-gh release verify v2.1.1 --repo Alexispap/grill-studio-skill
-gh release verify-asset v2.1.1 Grill-Studio-Short.zip --repo Alexispap/grill-studio-skill
-gh release verify-asset v2.1.1 SHA256SUMS --repo Alexispap/grill-studio-skill
+gh release verify v2.2.0 --repo Alexispap/grill-studio-skill
+gh release verify-asset v2.2.0 Grill-Studio-Short.zip --repo Alexispap/grill-studio-skill
+gh release verify-asset v2.2.0 SHA256SUMS --repo Alexispap/grill-studio-skill
 shasum -a 256 -c SHA256SUMS
 ```
 

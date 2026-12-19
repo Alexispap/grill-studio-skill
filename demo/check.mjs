@@ -21,11 +21,25 @@ try {
     const shot=async label=>{if(process.env.SHOTS)await page.screenshot({path:process.env.SHOTS+'/v2'+width+label+'.jpg',quality:90})};
     await checkWidth();
     await shot('open');
+    if(width>=1060){
+      const x=async selector=>(await page.locator(selector).boundingBox()).x;
+      assert.ok(await x('.folio-project') < await x('.frage') && await x('.frage') < await x('.product'));
+    }
     await click('.variants');
     assert.equal(await page.locator('.alternatives article').count(),2);
+    const cards=page.locator('.alternatives article');
+    assert.ok((await cards.first().innerText()).includes('Book my spot'));
+    assert.ok((await cards.last().innerText()).includes('Send request'));
+    const a=await cards.first().boundingBox(), b=await cards.last().boundingBox();
+    assert.ok(width<600 ? b.y>=a.y+a.height : b.x>=a.x+a.width);
     await shot('compare');
     await click('.alternatives article:last-child .primary');
     await check('Send request');
+    assert.equal(await page.locator('.bestaetigen').evaluate(el=>el===document.activeElement),true);
+    await click('.variants');
+    assert.equal(await cards.last().getAttribute('data-current'),'true');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('[data-option=b]').getAttribute('aria-pressed'),'true');
     await click('.try-flow');
     await click('.play-actions button:nth-of-type(2)');
     await check('Do not book twice');

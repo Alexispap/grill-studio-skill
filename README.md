@@ -1,8 +1,8 @@
-# Grill Studio 2.1.1
+# Grill Studio 2.2.0
 
 ![Grill Studio – Preview each choice in a live sketch. A selected answer points to the button it changes in a bicycle repair booking app.](docs/grill-studio-github.jpg)
 
-[Install for Codex](https://alexispap.github.io/grill-studio-skill/install/) · [Install for Claude Code](https://alexispap.github.io/grill-studio-skill/install/#claude) · [Try the interactive demo](https://alexispap.github.io/grill-studio-skill/) · [Watch the 20-second walkthrough](docs/grill-studio.mp4)
+[Install for Codex](https://alexispap.github.io/grill-studio-skill/install/) · [Install for Claude Code](https://alexispap.github.io/grill-studio-skill/install/#claude) · [Try the interactive demo](https://alexispap.github.io/grill-studio-skill/) · [Watch the earlier 2.0 walkthrough](docs/grill-studio.mp4)
 
 **See what a product decision changes before you make it.** Grill Studio turns an interview into a live sketch. Preview an answer, compare the result, then decide. If you change your mind later, the studio brings back the questions that depend on your choice.
 
@@ -11,6 +11,10 @@ Grill Studio builds on Matt Pocock’s [grilling](https://github.com/mattpocock/
 Open `pages/index.html` in your browser to explore three offline examples. Try requiring approval at the Repair Café, compare contrasting workout designs or see why open links and editor access conflict in a team. No account or installation is required. The full plugin includes the skill and the local preview server. For chat interviews only, see [Standalone skill](#standalone-skill). Ask questions in your preferred language. Switch between English and German in the toolbar. This changes the controls and leaves your content intact.
 
 ![A repair café booking form, two possible answers and a live preview of the team approval option.](docs/vorschau.jpg)
+
+**Folio** keeps the project outline, current question and live preview together on desktop. Open **Compare A/B** to try **Duett**. Each alternative shows how the same decision would affect your project. On small screens the alternatives stack vertically.
+
+![Duett shows the booking and request buttons alongside their consequences.](docs/duett.jpg)
 
 ## Before installing
 
@@ -80,7 +84,7 @@ Ask your agent to use Grill Studio to plan a product. In chat mode it explains h
 ## Working in the studio
 
 - **Move through a flow.** Select the screen name to jump to any step, or use the arrows beside it. The preview follows the current question. On smaller screens, **Questions** opens the decision list.
-- **Compare outcomes.** Hover over an answer or focus it to see the change. Choose **Side by side** for a direct comparison. Select an answer and confirm with **Use this answer**. You can also write your own answer.
+- **Compare outcomes.** With **Preview** on, select an answer to see the change. Choose **Compare A/B** to see the alternatives together. Select an answer and confirm with **Use this answer**. You can also write your own answer.
 - **Pick a visual direction.** One choice combines color, theme, type, shape, surface treatment, spacing and tone. Keep the direction and request changes in your own words.
 - **Try the flow.** Use the controls inside the simulation to rehearse successful actions and exceptions. No messages or bookings are sent.
 - **Revisit a decision.** Undo and redo apply to the current round. Reopening an earlier decision flags dependent choices for review.
